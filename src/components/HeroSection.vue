@@ -15,8 +15,10 @@ const emit = defineEmits<{ revealed: [] }>()
 const stage = ref<HTMLElement | null>(null)
 const copy = ref<HTMLElement | null>(null)
 const title = ref<HTMLElement | null>(null)
-const { handle, failed } = useStageView<Showroom>(stage, () =>
-  import('@/three/scenes/showroom').then((m) => m.createShowroom()),
+const { handle, failed } = useStageView<Showroom>(
+  stage,
+  () => import('@/three/scenes/showroom').then((m) => m.createShowroom()),
+  { eager: true },
 )
 
 type Phase = 'loading' | 'intro' | 'done'

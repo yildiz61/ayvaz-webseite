@@ -44,6 +44,13 @@ defineExpose({ open })
         </p>
         <h3>Verantwortlich für den Inhalt</h3>
         <p>{{ site.owner }}, Anschrift wie oben.</p>
+        <h3>3D-Modell</h3>
+        <p>
+          Das Fahrzeug in den 3D-Szenen basiert auf „Car Concept“ aus den Khronos glTF Sample Assets von Eric Chadwick /
+          Darmstadt Graphics Group, lizenziert unter
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, und auf
+          „Free Concept Car 004“ von Unity Fan (CC0). Für diese Seite vereinfacht und mit eigenen Materialien versehen.
+        </p>
         <h3>Haftung für Links</h3>
         <p>
           Diese Website enthält Links zu externen Websites Dritter (z. B. TÜV NORD Online-Terminbuchung, Google Maps,
@@ -99,19 +106,21 @@ defineExpose({ open })
 
 <style scoped>
 .legal {
-  width: min(720px, calc(100vw - 24px));
+  width: min(760px, calc(100vw - 24px));
   max-height: min(86dvh, 900px);
   padding: 0;
   border: 0;
   border-radius: var(--r-lg);
-  background: var(--white);
-  color: var(--text);
-  box-shadow: var(--shadow-lg);
+  background: linear-gradient(160deg, #1d1f35, #0f1023);
+  color: var(--porcelain);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 60px 120px -40px rgba(0, 0, 0, 0.9);
 }
 
 .legal::backdrop {
-  background: rgba(3, 6, 15, 0.7);
-  backdrop-filter: blur(4px);
+  background: rgba(5, 6, 14, 0.75);
+  backdrop-filter: blur(8px);
 }
 
 .legal__inner {
@@ -120,23 +129,28 @@ defineExpose({ open })
 }
 
 .legal h2 {
-  font-size: 2rem;
-  margin-bottom: 8px;
+  font-size: clamp(2.4rem, 6vw, 3.4rem);
+  margin-bottom: 12px;
 }
 
 .legal h3 {
-  margin-top: 24px;
-  font-size: 1.05rem;
+  margin-top: 28px;
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--glaze);
 }
 
 .legal p {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 0.96rem;
+  margin-top: 8px;
+  color: var(--glaze-2);
+  font-size: 0.95rem;
 }
 
 .legal a {
-  color: var(--blue);
+  color: var(--gold);
 }
 
 .legal__close {
@@ -149,7 +163,7 @@ defineExpose({ open })
   height: 44px;
   border: 0;
   border-radius: 50%;
-  background: var(--paper);
+  background: rgba(236, 233, 227, 0.08);
   cursor: pointer;
 }
 

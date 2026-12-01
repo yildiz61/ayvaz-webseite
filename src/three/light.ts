@@ -70,6 +70,15 @@ export function makeFloorDecal(kind: 'shadow' | 'light', width: number, depth: n
   return mesh
 }
 
+export type BeamMaterial = THREE.ShaderMaterial & {
+  uniforms: {
+    uColor: THREE.IUniform<THREE.Color>
+    uIntensity: THREE.IUniform<number>
+    uLength: THREE.IUniform<number>
+  }
+}
+export type BeamMesh = THREE.Mesh<THREE.CylinderGeometry, BeamMaterial>
+
 /**
  * Volumetrischer Lichtkegel (Scheinwerfer, Prüflampe, Spot).
  * Der Kegel zeigt entlang +Z; Spitze im Ursprung.
@@ -120,5 +129,5 @@ export function makeBeam(length: number, radius: number, color: THREE.ColorRepre
   })
   const mesh = new THREE.Mesh(geo, mat)
   mesh.renderOrder = 3
-  return mesh as THREE.Mesh<THREE.CylinderGeometry, THREE.ShaderMaterial>
+  return mesh as unknown as BeamMesh
 }

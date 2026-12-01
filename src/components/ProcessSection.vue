@@ -1,78 +1,67 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { CalendarCheck, MapPin, Search, BadgeCheck, FileText } from '@lucide/vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { site } from '@/config/site'
-import { vReveal } from '@/composables/reveal'
-import { useScrollTicker } from '@/composables/useScrollTicker'
-import GearTrain from './ui/GearTrain.vue'
+import { useStageView } from '@/composables/useStageView'
+import { ScrollTrigger, vRise, vSplit } from '@/composables/motion'
 
 const steps = [
+  { title: 'Termin buchen', text: 'Online bei TÜV NORD oder telefonisch direkt bei uns.' },
+  { title: 'Vorbeikommen', text: `${site.address.street} in ${site.address.city}. Den Fahrzeugschein nicht vergessen.` },
+  { title: 'Prüfung', text: 'Fragen Sie ruhig nach. Wir erklären Ihnen, was wir gefunden haben und was es bedeutet.' },
   {
-    icon: CalendarCheck,
-    title: 'Termin buchen',
-    text: 'Online bei TÜV NORD oder telefonisch direkt bei uns.',
-  },
-  {
-    icon: MapPin,
-    title: 'Vorbeikommen',
-    text: `${site.address.street} in ${site.address.city}. Den Fahrzeugschein nicht vergessen.`,
-  },
-  {
-    icon: Search,
-    title: 'Prüfung',
-    text: 'Fragen Sie ruhig nach. Wir erklären Ihnen, was wir gefunden haben und was es bedeutet.',
-  },
-  {
-    icon: BadgeCheck,
     title: 'Plakette & Bericht',
     text: 'Ist alles in Ordnung, kommt die neue Plakette aufs Kennzeichen. Den Prüfbericht nehmen Sie gleich mit.',
   },
 ]
 
 const list = ref<HTMLElement | null>(null)
+const gears = ref<HTMLElement | null>(null)
 const fill = ref(0)
 
-useScrollTicker(() => {
-  const el = list.value
-  if (!el) return
-  const r = el.getBoundingClientRect()
-  const start = window.innerHeight * 0.75
-  fill.value = Math.min(1, Math.max(0, (start - r.top) / r.height))
+useStageView(gears, () =>
+  import('@/three/scenes/gears').then((m) =>
+    m.createGearScene([{ teeth: 22 }, { teeth: 10, angle: -38 }, { teeth: 14, angle: 24 }], { x: -0.35, y: -0.6 }),
+  ),
+)
+
+let trigger: ScrollTrigger | undefined
+onMounted(() => {
+  trigger = ScrollTrigger.create({
+    trigger: list.value,
+    start: 'top 70%',
+    end: 'bottom 55%',
+    onUpdate: (self) => (fill.value = self.progress),
+  })
 })
+onBeforeUnmount(() => trigger?.kill())
 </script>
 
 <template>
-  <section id="ablauf" class="section process on-dark">
-    <GearTrain
-      class="process__gears"
-      :gears="[
-        { teeth: 22, variant: 'outline' },
-        { teeth: 11, angle: -40, variant: 'accent' },
-        { teeth: 15, angle: 20, variant: 'outline' },
-      ]"
-      :speed="6"
-    />
-    <div class="container process__grid">
+  <section id="ablauf" class="section process">
+    <div class="edge process__grid">
       <div class="process__head">
-        <p v-reveal class="eyebrow">Ablauf</p>
-        <h2 v-reveal="80" class="section-title">So läuft die HU ab</h2>
-        <p v-reveal="160" class="section-lead">
-          Vier Schritte, dann haben Sie Ihre neue Plakette. Wenn etwas unklar ist, fragen Sie einfach.
-        </p>
-        <div v-reveal="240" class="process__bring">
-          <FileText aria-hidden="true" />
-          <div>
-            <strong>Bitte mitbringen</strong>
-            <p>Den Fahrzeugschein (Zulassungsbescheinigung Teil I). Für Änderungsabnahmen außerdem die Teilegutachten oder ABE der verbauten Teile.</p>
-          </div>
+        <p v-rise class="kicker">Ablauf</p>
+        <h2 v-split class="title">So läuft <em>die HU</em> ab</h2>
+        <p v-rise="120" class="lead">Vier Schritte, dann haben Sie Ihre neue Plakette. Wenn etwas unklar ist, fragen Sie einfach.</p>
+        <div ref="gears" class="process__gears" aria-hidden="true"></div>
+        <div v-rise="160" class="glass process__bring">
+          <p class="kicker">Bitte mitbringen</p>
+          <p>
+            Den Fahrzeugschein (Zulassungsbescheinigung Teil I). Für Änderungsabnahmen außerdem die Teilegutachten
+            oder ABE der verbauten Teile.
+          </p>
         </div>
       </div>
 
       <ol ref="list" class="process__steps" :style="{ '--fill': fill }">
-        <li v-for="(s, i) in steps" :key="s.title" v-reveal="i * 80" :class="{ 'is-lit': fill > (i + 0.3) / steps.length }">
-          <span class="process__icon"><component :is="s.icon" aria-hidden="true" /></span>
+        <li
+          v-for="(s, i) in steps"
+          :key="s.title"
+          v-rise="i * 90"
+          :class="{ 'is-lit': fill > (i + 0.25) / steps.length }"
+        >
+          <span class="process__num">{{ i + 1 }}</span>
           <div>
-            <span class="process__step">Schritt {{ i + 1 }}</span>
             <h3>{{ s.title }}</h3>
             <p>{{ s.text }}</p>
           </div>
@@ -83,53 +72,34 @@ useScrollTicker(() => {
 </template>
 
 <style scoped>
-.process {
-  overflow: hidden;
-  background: var(--ink-900);
-  color: #fff;
-  isolation: isolate;
+.process__grid {
+  display: grid;
+  gap: clamp(56px, 8vw, 120px);
+}
+
+.process__head {
+  display: grid;
+  gap: 28px;
+  align-content: start;
+  justify-items: start;
 }
 
 .process__gears {
-  position: absolute;
-  z-index: -1;
-  width: min(80vw, 620px);
-  left: -18%;
-  bottom: -22%;
-  color: rgba(255, 255, 255, 0.07);
-}
-
-.process__grid {
-  display: grid;
-  gap: 56px;
+  width: 100%;
+  height: clamp(200px, 26vw, 320px);
+  margin-block: -12px;
 }
 
 .process__bring {
-  display: flex;
-  gap: 14px;
-  margin-top: 32px;
-  padding: 18px 20px;
-  border-radius: var(--r);
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 0 0 1px var(--line-on-dark);
+  display: grid;
+  gap: 10px;
   max-width: 520px;
+  padding: 24px 28px;
 }
 
-.process__bring svg {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  color: var(--light);
-}
-
-.process__bring strong {
-  font-family: var(--font-display);
-}
-
-.process__bring p {
-  margin-top: 4px;
-  font-size: 0.94rem;
-  color: var(--muted-on-dark);
+.process__bring p:last-child {
+  color: var(--glaze-2);
+  font-size: 0.95rem;
 }
 
 .process__steps {
@@ -139,25 +109,23 @@ useScrollTicker(() => {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 36px;
+  gap: clamp(40px, 6vw, 72px);
 }
 
-/* Verbindungslinie, die beim Scrollen „aufleuchtet“ */
 .process__steps::before,
 .process__steps::after {
   content: '';
   position: absolute;
-  left: 27px;
-  top: 28px;
-  bottom: 28px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--line-on-dark);
+  left: 31px;
+  top: 34px;
+  bottom: 34px;
+  width: 1px;
+  background: var(--line);
 }
 
 .process__steps::after {
-  background: linear-gradient(var(--light), var(--light-strong));
-  box-shadow: 0 0 16px var(--light-glow);
+  background: linear-gradient(var(--gold), var(--tuev));
+  box-shadow: 0 0 18px rgba(233, 201, 143, 0.6);
   transform: scaleY(var(--fill));
   transform-origin: top;
 }
@@ -166,59 +134,50 @@ useScrollTicker(() => {
   position: relative;
   z-index: 1;
   display: flex;
-  gap: 20px;
+  gap: 28px;
 }
 
-.process__icon {
+.process__num {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
   flex: none;
   border-radius: 50%;
-  background: var(--ink-800);
-  box-shadow: inset 0 0 0 2px var(--line-on-dark);
-  color: var(--muted-on-dark);
+  background: var(--night);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  font-style: italic;
+  color: var(--glaze);
   transition:
-    background-color 0.5s,
-    color 0.5s,
-    box-shadow 0.5s;
+    color 0.8s var(--ease),
+    box-shadow 0.8s var(--ease),
+    background-color 0.8s var(--ease);
 }
 
-.process__icon svg {
-  width: 24px;
-  height: 24px;
-}
-
-.is-lit .process__icon {
-  background: var(--light);
-  color: var(--ink-900);
-  box-shadow: 0 0 0 6px rgba(255, 212, 92, 0.15), 0 0 30px var(--light-glow);
-}
-
-.process__step {
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--light);
+.is-lit .process__num {
+  color: var(--night-deep);
+  background: var(--porcelain);
+  box-shadow:
+    0 0 0 8px rgba(233, 201, 143, 0.12),
+    0 0 40px 4px rgba(233, 201, 143, 0.35);
 }
 
 .process__steps h3 {
-  margin-top: 4px;
-  font-size: 1.5rem;
+  margin-top: 6px;
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
 }
 
 .process__steps p {
-  margin-top: 6px;
-  color: var(--muted-on-dark);
-  max-width: 46ch;
+  margin-top: 10px;
+  max-width: 44ch;
+  color: var(--glaze-2);
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1000px) {
   .process__grid {
     grid-template-columns: 1fr 1fr;
-    gap: 80px;
     align-items: start;
   }
 

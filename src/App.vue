@@ -1,53 +1,59 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { prefersReducedMotion } from '@/composables/usePrefersReducedMotion'
-import IntroHeadlights from './components/IntroHeadlights.vue'
+import { initSmoothScroll, lockScroll } from '@/composables/useSmoothScroll'
+import { ScrollTrigger } from '@/composables/motion'
+import { webglAvailable } from '@/three/support'
+import CursorLight from './components/ui/CursorLight.vue'
 import AppHeader from './components/AppHeader.vue'
 import HeroSection from './components/HeroSection.vue'
+import PlaketteSection from './components/PlaketteSection.vue'
 import ServicesSection from './components/ServicesSection.vue'
-import LiftScene from './components/LiftScene.vue'
+import LiftSection from './components/LiftSection.vue'
 import ProcessSection from './components/ProcessSection.vue'
 import StationSection from './components/StationSection.vue'
 import ContactSection from './components/ContactSection.vue'
-import CtaLift from './components/CtaLift.vue'
+import CtaSection from './components/CtaSection.vue'
 import AppFooter from './components/AppFooter.vue'
 import LegalDialog from './components/LegalDialog.vue'
 
-// Kein Intro bei reduzierter Bewegung oder wenn direkt ein Abschnitt verlinkt wurde (#kontakt …)
-const skipIntro = prefersReducedMotion() || (location.hash.length > 1 && location.hash !== '#top')
-const showIntro = ref(!skipIntro)
-const ready = ref(skipIntro)
+// Intro nur mit 3D, ohne reduzierte Bewegung und wenn nicht direkt ein Abschnitt verlinkt wurde
+const deepLink = location.hash.length > 1 && location.hash !== '#top'
+const playIntro = !prefersReducedMotion() && webglAvailable() && !deepLink
+const revealed = ref(false)
 const legal = ref<InstanceType<typeof LegalDialog> | null>(null)
 
-function onReveal() {
-  ready.value = true
-}
-
-function onIntroDone() {
-  showIntro.value = false
-  ready.value = true
-  document.body.classList.remove('is-locked')
+function onRevealed() {
+  revealed.value = true
+  lockScroll(false)
+  requestAnimationFrame(() => ScrollTrigger.refresh())
 }
 
 onMounted(() => {
-  if (showIntro.value) {
+  initSmoothScroll()
+  if (playIntro) {
     window.scrollTo(0, 0)
-    document.body.classList.add('is-locked')
+    lockScroll(true)
   }
+  // Nach dem Laden von Schriften und Bildern Scroll-Positionen neu vermessen
+  document.fonts?.ready.then(() => ScrollTrigger.refresh())
+  window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true })
 })
 </script>
 
 <template>
-  <IntroHeadlights v-if="showIntro" @reveal="onReveal" @done="onIntroDone" />
-  <AppHeader />
+  <div class="backdrop" aria-hidden="true"></div>
+  <CursorLight />
+  <AppHeader :visible="revealed" />
   <main>
-    <HeroSection :ready="ready" />
+    <HeroSection :play-intro="playIntro" @revealed="onRevealed" />
+    <PlaketteSection />
     <ServicesSection />
-    <LiftScene />
+    <LiftSection />
     <ProcessSection />
     <StationSection />
     <ContactSection />
-    <CtaLift />
+    <CtaSection />
   </main>
   <AppFooter @legal="(p) => legal?.open(p)" />
   <LegalDialog ref="legal" />

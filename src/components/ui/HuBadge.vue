@@ -22,9 +22,9 @@ const months = Array.from({ length: 12 }, (_, i) => i + 1)
         text-anchor="middle"
         font-size="12"
         font-weight="700"
-        font-family="var(--font-display)"
+        font-family="var(--sans)"
       >{{ m }}</text>
-      <text y="7" text-anchor="middle" font-size="21" font-weight="800" font-family="var(--font-display)">
+      <text y="7" text-anchor="middle" font-size="24" font-weight="600" font-family="var(--serif)">
         {{ String(p.year).slice(-2) }}
       </text>
     </g>

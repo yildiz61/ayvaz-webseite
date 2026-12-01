@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { ShieldCheck, Wrench, HeartHandshake, MapPin, X, ChevronLeft, ChevronRight } from '@lucide/vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { X, ChevronLeft, ChevronRight } from '@lucide/vue'
 import { site } from '@/config/site'
 import { photos, type Photo } from '@/config/photos'
-import { vReveal } from '@/composables/reveal'
+import { ScrollTrigger, vRise, vSplit, vTilt } from '@/composables/motion'
 import InstagramIcon from './ui/InstagramIcon.vue'
 
 const values = [
-  { icon: ShieldCheck, title: 'Partner von TÜV NORD', text: 'Gleiche Prüfung, gleiche Plakette wie an jeder TÜV-NORD-Station.' },
-  { icon: HeartHandshake, title: 'Feste Ansprechpartner', text: 'Wenn Sie anrufen, sprechen Sie direkt mit uns in der Station.' },
-  { icon: Wrench, title: 'Scherenhebebühne', text: 'Damit kommen wir gut an Achsen, Bremsen und Unterboden.' },
-  { icon: MapPin, title: 'In Penzberg', text: 'An der Bürgermeister-Rummer-Straße 43.' },
+  { title: 'Partner von TÜV NORD', text: 'Gleiche Prüfung, gleiche Plakette wie an jeder TÜV-NORD-Station.' },
+  { title: 'Feste Ansprechpartner', text: 'Wenn Sie anrufen, sprechen Sie direkt mit uns in der Station.' },
+  { title: 'Scherenhebebühne', text: 'Damit kommen wir gut an Achsen, Bremsen und Unterboden.' },
+  { title: 'In Penzberg', text: 'An der Bürgermeister-Rummer-Straße 43.' },
 ]
 
 const gallery: { photo: Photo; caption: string; focus?: string }[] = [
@@ -22,6 +22,12 @@ const gallery: { photo: Photo; caption: string; focus?: string }[] = [
   { photo: photos.nervennahrung, caption: 'Nervennahrung für die Wartezeit' },
 ]
 
+const STEP = 360 / gallery.length
+
+const ringSection = ref<HTMLElement | null>(null)
+const spin = ref<HTMLElement | null>(null)
+const items = ref<HTMLElement[]>([])
+const front = ref(0)
 const dialog = ref<HTMLDialogElement | null>(null)
 const current = ref(0)
 
@@ -29,91 +35,136 @@ function openAt(i: number) {
   current.value = i
   dialog.value?.showModal()
 }
-
 const step = (d: number) => (current.value = (current.value + d + gallery.length) % gallery.length)
+
+function layout() {
+  const first = items.value[0]
+  if (!first || !spin.value) return
+  const w = first.offsetWidth
+  const radius = (w / 2 / Math.tan(Math.PI / gallery.length)) * 1.18
+  spin.value.style.setProperty('--r', `${radius}px`)
+}
+
+function rotate(progress: number) {
+  const rot = -progress * STEP * (gallery.length - 1)
+  if (spin.value) spin.value.style.transform = `translateZ(calc(var(--r) * -1)) rotateX(-4deg) rotateY(${rot}deg)`
+  let best = 0
+  let bestCos = -2
+  items.value.forEach((el, i) => {
+    const a = ((i * STEP + rot) * Math.PI) / 180
+    const c = Math.cos(a)
+    el.style.opacity = String(0.12 + 0.88 * Math.max(0, c) ** 1.6)
+    if (c > bestCos) {
+      bestCos = c
+      best = i
+    }
+  })
+  if (best !== front.value) front.value = best
+}
+
+let trigger: ScrollTrigger | undefined
+onMounted(() => {
+  layout()
+  rotate(0)
+  window.addEventListener('resize', layout)
+  trigger = ScrollTrigger.create({
+    trigger: ringSection.value,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (self) => rotate(self.progress),
+  })
+})
+onBeforeUnmount(() => {
+  trigger?.kill()
+  window.removeEventListener('resize', layout)
+})
 </script>
 
 <template>
   <section id="station" class="section station">
-    <div class="container">
-      <div class="station__intro">
-        <div v-reveal class="station__photo">
+    <div class="edge station__intro">
+      <div v-rise class="station__photo-wrap">
+        <figure v-tilt="6" class="station__photo">
           <img
             :src="photos.weste.src"
             :srcset="photos.weste.srcset"
-            sizes="(min-width: 960px) 560px, 92vw"
+            sizes="(min-width: 960px) 520px, 88vw"
             :width="photos.weste.width"
             :height="photos.weste.height"
             :alt="photos.weste.alt"
             loading="lazy"
           />
-          <div class="station__name">
-            <span class="station__initials" aria-hidden="true">RA</span>
-            <div>
-              <strong>{{ site.owner }}</strong>
-              <span>{{ site.name }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="station__copy">
-          <p v-reveal class="eyebrow">Die Station</p>
-          <h2 v-reveal="80" class="section-title">Ihr Prüfer um die Ecke</h2>
-          <p v-reveal="160" class="section-lead">
-            Die {{ site.station }} wird vom {{ site.name }} betrieben, Inhaber ist {{ site.owner }}. Die Station ist
-            klein, und Sie haben jedes Mal dieselben Leute vor sich.
-          </p>
-          <p v-reveal="200" class="section-lead">
-            Während Ihr Auto auf der Bühne ist, können Sie im Büro warten. Finden wir einen Mangel, sagen wir Ihnen
-            genau, was repariert werden muss.
-          </p>
-          <ul class="station__values">
-            <li v-for="(v, i) in values" :key="v.title" v-reveal="i * 70">
-              <component :is="v.icon" aria-hidden="true" />
-              <div>
-                <strong>{{ v.title }}</strong>
-                <span>{{ v.text }}</span>
-              </div>
-            </li>
-          </ul>
-        </div>
+          <figcaption class="station__name">
+            <strong>{{ site.owner }}</strong>
+            <span>{{ site.name }}</span>
+          </figcaption>
+        </figure>
       </div>
 
-      <div class="station__gallery-head">
-        <h3 v-reveal>Einblicke</h3>
-        <a v-reveal="80" class="station__insta" :href="site.instagram.url" target="_blank" rel="noopener">
+      <div class="station__copy">
+        <p v-rise class="kicker">Die Station</p>
+        <h2 v-split class="title">Ihr Prüfer <em>um die Ecke</em></h2>
+        <p v-rise="100" class="lead">
+          Die {{ site.station }} wird vom {{ site.name }} betrieben, Inhaber ist {{ site.owner }}. Die Station ist
+          klein, und Sie haben jedes Mal dieselben Leute vor sich.
+        </p>
+        <p v-rise="160" class="lead">
+          Während Ihr Auto auf der Bühne ist, können Sie im Büro warten. Finden wir einen Mangel, sagen wir Ihnen
+          genau, was repariert werden muss.
+        </p>
+        <dl class="station__values">
+          <div v-for="(v, i) in values" :key="v.title" v-rise="i * 80">
+            <dt>{{ v.title }}</dt>
+            <dd>{{ v.text }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section ref="ringSection" class="ring" aria-label="Einblicke in die Station">
+    <div class="ring__sticky">
+      <div class="edge ring__head">
+        <h2 class="title">Einblicke</h2>
+        <a class="ring__insta" :href="site.instagram.url" target="_blank" rel="noopener">
           <InstagramIcon />
           <span>{{ site.instagram.handle }}</span>
         </a>
       </div>
 
-      <ul class="gallery">
-        <li v-for="(g, i) in gallery" :key="g.caption" v-reveal="(i % 3) * 80">
-          <button type="button" class="gallery__item" :aria-label="`Bild vergrößern: ${g.caption}`" @click="openAt(i)">
+      <div class="ring__scene">
+        <div ref="spin" class="ring__spin">
+          <button
+            v-for="(g, i) in gallery"
+            :key="g.caption"
+            :ref="(el) => { if (el) items[i] = el as HTMLElement }"
+            type="button"
+            class="ring__item"
+            :style="{ transform: `rotateY(${i * STEP}deg) translateZ(var(--r))` }"
+            :aria-label="`Bild vergrößern: ${g.caption}`"
+            @click="openAt(i)"
+          >
             <img
               :src="g.photo.src"
               :srcset="g.photo.srcset"
-              sizes="(min-width: 960px) 380px, 46vw"
-              :width="g.photo.width"
-              :height="g.photo.height"
+              sizes="(min-width: 960px) 340px, 58vw"
               :alt="g.photo.alt"
               :style="g.focus ? { objectPosition: g.focus } : undefined"
               loading="lazy"
             />
-            <span class="gallery__caption">{{ g.caption }}</span>
           </button>
-        </li>
-      </ul>
+        </div>
+      </div>
+
+      <p class="ring__caption" aria-live="polite">
+        <span class="ring__count">{{ String(front + 1).padStart(2, '0') }} / {{ String(gallery.length).padStart(2, '0') }}</span>
+        {{ gallery[front]?.caption }}
+      </p>
     </div>
 
     <dialog ref="dialog" class="lightbox" @click.self="dialog?.close()" @keydown.left="step(-1)" @keydown.right="step(1)">
       <figure>
-        <img
-          :src="gallery[current]?.photo.src"
-          :srcset="gallery[current]?.photo.srcset"
-          sizes="90vw"
-          :alt="gallery[current]?.photo.alt"
-        />
+        <img :src="gallery[current]?.photo.src" :srcset="gallery[current]?.photo.srcset" sizes="90vw" :alt="gallery[current]?.photo.alt" />
         <figcaption>{{ gallery[current]?.caption }}</figcaption>
       </figure>
       <button type="button" class="lightbox__btn lightbox__close" aria-label="Schließen" @click="dialog?.close()">
@@ -130,180 +181,189 @@ const step = (d: number) => (current.value = (current.value + d + gallery.length
 </template>
 
 <style scoped>
-.station {
-  background: var(--paper);
-}
-
 .station__intro {
   display: grid;
-  gap: 48px;
+  gap: clamp(48px, 7vw, 110px);
   align-items: center;
+}
+
+.station__photo-wrap {
+  perspective: 1200px;
 }
 
 .station__photo {
   position: relative;
+  margin: 0;
+  border-radius: 300px 300px var(--r-lg) var(--r-lg);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 60px 120px -50px rgba(0, 0, 0, 0.9);
 }
 
 .station__photo img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
-  object-position: 50% 30%;
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-lg);
+  object-position: 50% 35%;
+  filter: saturate(0.85) contrast(1.05);
 }
 
 .station__name {
   position: absolute;
-  right: 16px;
-  bottom: -22px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 18px 10px 10px;
-  border-radius: 999px;
-  background: var(--white);
-  box-shadow: var(--shadow);
-}
-
-.station__initials {
+  left: 24px;
+  bottom: 22px;
   display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--ink-900);
-  color: var(--light);
-  font-family: var(--font-display);
-  font-weight: 700;
+  padding: 14px 20px;
+  border-radius: 18px;
+  background: rgba(11, 12, 26, 0.6);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .station__name strong {
-  display: block;
-  font-family: var(--font-display);
-  line-height: 1.2;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.1;
 }
 
 .station__name span {
-  font-size: 0.82rem;
-  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--glaze);
 }
 
-.station__copy .section-lead + .section-lead {
-  margin-top: 14px;
+.station__copy {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
 }
 
 .station__values {
-  list-style: none;
-  margin: 32px 0 0;
-  padding: 0;
   display: grid;
-  gap: 18px;
+  gap: 0;
+  width: 100%;
+  margin: 16px 0 0;
 }
 
-.station__values li {
-  display: flex;
-  gap: 14px;
+.station__values > div {
+  display: grid;
+  gap: 4px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
 }
 
-.station__values svg {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  padding: 9px;
-  border-radius: 12px;
-  background: var(--blue-soft);
-  color: var(--blue);
+.station__values dt {
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  line-height: 1.15;
 }
 
-.station__values strong {
-  display: block;
-  font-family: var(--font-display);
+.station__values dd {
+  margin: 0;
+  color: var(--glaze-2);
+  font-size: 0.95rem;
 }
 
-.station__values span {
-  font-size: 0.94rem;
-  color: var(--muted);
+/* 3D-Karussell */
+.ring {
+  position: relative;
+  height: 360vh;
 }
 
-.station__gallery-head {
+.ring__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: calc(var(--header-h) + 12px) 0 6vh;
+  overflow: hidden;
+}
+
+.ring__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin: clamp(72px, 10vw, 120px) 0 24px;
 }
 
-.station__gallery-head h3 {
-  font-size: clamp(1.6rem, 3.6vw, 2.4rem);
-}
-
-.station__insta {
+.ring__insta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--white);
-  box-shadow: var(--shadow-sm);
-  font-weight: 500;
-  font-size: 0.92rem;
+  gap: 10px;
+  font-size: 0.85rem;
   text-decoration: none;
-  transition: transform 0.25s var(--ease-out);
+  color: var(--glaze-2);
+  transition: color 0.4s;
 }
 
-.station__insta:hover {
-  transform: translateY(-2px);
+.ring__insta:hover {
+  color: var(--gold);
 }
 
-.station__insta svg {
+.ring__insta svg {
   width: 18px;
   height: 18px;
-  color: #d62976;
 }
 
-.gallery {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.gallery__item {
+.ring__scene {
   position: relative;
-  display: block;
-  width: 100%;
+  display: grid;
+  place-items: center;
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+}
+
+.ring__spin {
+  --r: 400px;
+  position: relative;
+  width: clamp(200px, 24vw, 340px);
+  aspect-ratio: 3 / 4;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ring__item {
+  position: absolute;
+  inset: 0;
   padding: 0;
   border: 0;
   border-radius: var(--r);
   overflow: hidden;
-  background: var(--ink-800);
+  background: var(--night);
   cursor: zoom-in;
+  backface-visibility: hidden;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 40px 80px -30px rgba(0, 0, 0, 0.85);
 }
 
-.gallery__item img {
+.ring__item img {
   width: 100%;
-  aspect-ratio: 3 / 4;
+  height: 100%;
   object-fit: cover;
-  transition: transform 0.8s var(--ease-out);
 }
 
-.gallery__item:hover img {
-  transform: scale(1.05);
+.ring__caption {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 16px;
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  text-align: center;
 }
 
-.gallery__caption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 40px 14px 12px;
-  background: linear-gradient(transparent, rgba(5, 10, 23, 0.82));
-  color: #fff;
-  font-size: 0.86rem;
-  font-weight: 500;
-  text-align: left;
+.ring__count {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: var(--glaze);
 }
 
 /* Lightbox */
@@ -315,14 +375,13 @@ const step = (d: number) => (current.value = (current.value + d + gallery.length
   margin: 0;
   padding: 0;
   border: 0;
-  background: rgba(3, 6, 15, 0.94);
-  color: #fff;
+  background: rgba(5, 6, 14, 0.95);
+  color: var(--porcelain);
 }
 
 .lightbox[open] {
   display: grid;
   place-items: center;
-  animation: fade 0.3s ease;
 }
 
 .lightbox::backdrop {
@@ -332,7 +391,7 @@ const step = (d: number) => (current.value = (current.value + d + gallery.length
 .lightbox figure {
   margin: 0;
   display: grid;
-  gap: 12px;
+  gap: 14px;
   justify-items: center;
   pointer-events: none;
 }
@@ -341,12 +400,12 @@ const step = (d: number) => (current.value = (current.value + d + gallery.length
   max-width: 92vw;
   max-height: 80dvh;
   width: auto;
-  height: auto;
-  border-radius: var(--r-sm);
+  border-radius: var(--r);
 }
 
 .lightbox figcaption {
-  color: var(--muted-on-dark);
+  font-family: var(--serif);
+  font-size: 1.4rem;
 }
 
 .lightbox__btn {
@@ -357,13 +416,13 @@ const step = (d: number) => (current.value = (current.value + d + gallery.length
   height: 48px;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: rgba(236, 233, 227, 0.08);
   cursor: pointer;
 }
 
-.lightbox__btn:hover {
-  background: rgba(255, 255, 255, 0.2);
+.lightbox__btn svg {
+  width: 20px;
+  height: 20px;
 }
 
 .lightbox__close {
@@ -381,31 +440,15 @@ const step = (d: number) => (current.value = (current.value + d + gallery.length
   top: 50%;
 }
 
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (min-width: 720px) {
-  .gallery {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .station__values {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 @media (min-width: 960px) {
-  .station__photo img {
-    aspect-ratio: 4 / 5;
-  }
-
   .station__intro {
-    grid-template-columns: 1.05fr 1fr;
-    gap: 72px;
+    grid-template-columns: 0.85fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .ring__spin {
+    width: 56vw;
   }
 }
 </style>

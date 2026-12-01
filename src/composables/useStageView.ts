@@ -6,10 +6,26 @@ import { webglAvailable } from '@/three/support'
  * Hängt eine 3D-Szene an ein DOM-Element. three.js und die Szene werden erst geladen,
  * wenn die Komponente erscheint (eigener Chunk).
  */
+function nearViewport(el: HTMLElement) {
+  return new Promise<void>((resolve) => {
+    if (!('IntersectionObserver' in window)) return resolve()
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect()
+          resolve()
+        }
+      },
+      { rootMargin: '120% 0px' },
+    )
+    io.observe(el)
+  })
+}
+
 export function useStageView<T extends ViewHandle>(
   el: Ref<HTMLElement | null>,
   factory: () => Promise<T>,
-  order = 0,
+  { order = 0, eager = false } = {},
 ): { handle: ShallowRef<T | undefined>; failed: Ref<boolean> } {
   const handle = shallowRef<T>()
   const failed = ref(!webglAvailable())
@@ -18,6 +34,9 @@ export function useStageView<T extends ViewHandle>(
 
   onMounted(async () => {
     if (failed.value || !el.value) return
+    // Szenen weiter unten erst laden, wenn sie in die Nähe kommen – das Intro bleibt flüssig
+    if (!eager) await nearViewport(el.value)
+    if (gone) return
     try {
       const [{ getStage }, view] = await Promise.all([import('@/three/stage'), factory()])
       if (gone || !el.value) return view.dispose?.()

@@ -8,8 +8,8 @@ import TerminButton from './ui/TerminButton.vue'
 defineProps<{ visible: boolean }>()
 
 const links = [
-  { href: '#leistungen', label: 'Leistungen' },
   { href: '#plakette', label: 'Plakette' },
+  { href: '#leistungen', label: 'Leistungen' },
   { href: '#pruefung', label: 'Prüfung' },
   { href: '#ablauf', label: 'Ablauf' },
   { href: '#station', label: 'Station' },
