@@ -151,7 +151,7 @@ defineExpose({ open })
 }
 
 .legal a {
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .legal__close {

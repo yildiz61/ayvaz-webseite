@@ -129,6 +129,7 @@ onBeforeUnmount(() => {
     </figure>
 
     <div ref="copy" class="edge hero__copy">
+      <div class="hero__frame marks" aria-hidden="true"></div>
       <p class="kicker hero__fade">{{ site.station }}</p>
       <h1 ref="title" class="display hero__title">
         Ihr TÜV<br />
@@ -155,7 +156,7 @@ onBeforeUnmount(() => {
     <Transition name="fade">
       <div v-if="phase !== 'done'" class="intro">
         <div v-if="phase === 'loading'" class="intro__orb" aria-hidden="true"></div>
-        <p class="intro__note">{{ phase === 'loading' ? 'Gleich wird es hell.' : '' }}</p>
+        <p class="intro__note">{{ phase === 'loading' ? 'Einen Moment, die Scheinwerfer gehen gleich an.' : '' }}</p>
         <button type="button" class="intro__skip" @click="skip">Überspringen</button>
       </div>
     </Transition>
@@ -213,6 +214,25 @@ onBeforeUnmount(() => {
   margin-top: -6px;
 }
 
+/* Messrahmen um den Textblock – nur auf großen Schirmen */
+.hero__frame {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .hero__frame {
+    display: block;
+    position: absolute;
+    left: calc(var(--edge) - 34px);
+    top: -34px;
+    bottom: -30px;
+    width: min(41vw, 640px);
+    --marks-inset: 0;
+    pointer-events: none;
+    transition: opacity 1.8s var(--ease) 0.5s;
+  }
+}
+
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
@@ -226,7 +246,7 @@ onBeforeUnmount(() => {
   width: min(36vw, 480px);
   margin: 0;
   transform: translateY(-50%);
-  border-radius: 240px 240px var(--r-lg) var(--r-lg);
+  border-radius: var(--r-lg);
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--line), 0 60px 120px -40px rgba(0, 0, 0, 0.9);
 }
@@ -270,7 +290,7 @@ onBeforeUnmount(() => {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--gold);
+  background: var(--accent);
   animation: drip 2.4s var(--ease) infinite;
 }
 
@@ -308,8 +328,8 @@ onBeforeUnmount(() => {
 .intro__note {
   position: absolute;
   top: calc(50% + 48px);
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: 1.15rem;
   color: var(--glaze);
 }

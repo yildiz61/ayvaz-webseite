@@ -1,10 +1,9 @@
 import * as THREE from 'three'
 import type { FrameContext, ViewHandle } from '../stage'
 import { createGearTrain } from '../parts'
-import { makeGlow } from '../light'
 import type { GearSpec } from '@/utils/gear'
 
-/** Ineinandergreifende Zahnräder aus Porzellan und Champagner-Metall, angetrieben vom Scrollen */
+/** Ineinandergreifende Zahnräder aus Stahl und Anthrazit mit einem gelben Akzentrad, angetrieben vom Scrollen */
 export async function createGearScene(specs: GearSpec[], tilt = { x: -0.55, y: 0.5 }): Promise<ViewHandle> {
   const scene = new THREE.Scene()
   scene.environmentIntensity = 0.7
@@ -24,8 +23,8 @@ export async function createGearScene(specs: GearSpec[], tilt = { x: -0.55, y: 0
   rim.position.set(-3, 1, -2)
   scene.add(key, rim)
 
-  const orb = new THREE.Group()
-  orb.add(new THREE.PointLight('#ffd9a0', 5, 0, 2), makeGlow('#fff4dc', 0.1), makeGlow('#ffcf8a', 0.7, 0.45))
+  // unsichtbares, wanderndes Licht für Glanzkanten auf dem Metall
+  const orb = new THREE.PointLight('#ffffff', 5, 0, 2)
   scene.add(orb)
 
   let smoothScroll = window.scrollY

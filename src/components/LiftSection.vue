@@ -232,10 +232,10 @@ onBeforeUnmount(() => trigger?.kill())
 }
 
 .lift__marker.is-active {
-  background: var(--gold);
+  background: var(--accent);
   box-shadow:
-    0 0 0 6px rgba(233, 201, 143, 0.22),
-    0 0 30px 6px rgba(233, 201, 143, 0.45);
+    0 0 0 6px rgba(255, 211, 61, 0.22),
+    0 0 30px 6px rgba(255, 211, 61, 0.45);
 }
 
 .lift__marker.is-done {
@@ -254,7 +254,8 @@ onBeforeUnmount(() => trigger?.kill())
 .lift__caption strong,
 .lift__list strong {
   display: block;
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: 1.35rem;
   font-weight: 500;
   line-height: 1.15;
@@ -288,9 +289,9 @@ onBeforeUnmount(() => trigger?.kill())
 
 .lift__num.is-active,
 .is-active > .lift__num {
-  background: var(--gold);
+  background: var(--accent);
   color: var(--night-deep);
-  box-shadow: 0 0 24px 2px rgba(233, 201, 143, 0.45);
+  box-shadow: 0 0 24px 2px rgba(255, 211, 61, 0.45);
 }
 
 .lift__num.is-done,
@@ -369,7 +370,8 @@ onBeforeUnmount(() => trigger?.kill())
 
 .lift__passed strong {
   display: block;
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: 1.5rem;
   line-height: 1;
 }
@@ -391,7 +393,7 @@ onBeforeUnmount(() => trigger?.kill())
 .lift__progress span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--tuev), var(--gold));
+  background: linear-gradient(90deg, var(--tuev), var(--accent));
   transform-origin: left;
 }
 

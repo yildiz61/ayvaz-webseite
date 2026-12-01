@@ -1,6 +1,5 @@
-@import '@fontsource-variable/cormorant';
-@import '@fontsource-variable/cormorant/wght-italic.css';
-@import '@fontsource-variable/hanken-grotesk';
+/* Archivo mit Breiten-Achse (62–125 %): breit für Überschriften, normal für Text */
+@import '@fontsource-variable/archivo/wdth.css';
 
 :root {
   --night-deep: #0b0c1a;
@@ -10,8 +9,9 @@
   --chalk: #e4dfd6;
   --glaze: #8a8fa8;
   --glaze-2: #b4b8c8;
-  --gold: #e9c98f;
-  --gold-deep: #c9a465;
+  /* Signalgelb wie auf den TÜV-NORD-Tütchen, sparsam eingesetzt */
+  --accent: #ffd33d;
+  --accent-deep: #f2b705;
   --tuev: #5b7fff;
   --line: rgba(236, 233, 227, 0.12);
   --line-strong: rgba(236, 233, 227, 0.24);
@@ -19,8 +19,9 @@
   --warn: #f2c46b;
   --off: #ef7b7f;
 
-  --serif: 'Cormorant Variable', 'Cormorant Garamond', Georgia, serif;
-  --sans: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --display-stretch: 125%;
+  --sans: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --step--1: 0.875rem;
   --step-0: 1.0625rem;
@@ -28,13 +29,13 @@
   --step-2: 2.0625rem;
   --step-3: clamp(2.2rem, 4.6vw, 2.75rem);
   --step-4: clamp(2.6rem, 6vw, 3.6875rem);
-  --step-5: clamp(3.1rem, 8vw, 4.9375rem);
-  --step-6: clamp(3.6rem, 10.5vw, 7.25rem);
+  --step-5: clamp(2.2rem, 5.6vw, 4.1rem);
+  --step-6: clamp(2.7rem, 7.4vw, 5.9rem);
 
   --edge: clamp(1.25rem, 4vw, 4.5rem);
   --header-h: 76px;
-  --r: 22px;
-  --r-lg: 34px;
+  --r: 10px;
+  --r-lg: 16px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: dark;
@@ -132,26 +133,31 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-family: var(--serif);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.012em;
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
   text-wrap: balance;
+  hyphens: manual;
+  overflow-wrap: break-word;
 }
 
+/* Hervorhebung: leichter Schnitt in Signalgelb statt Kursiv */
 em {
-  font-style: italic;
-  color: var(--gold);
+  font-style: normal;
+  font-weight: 300;
+  color: var(--accent);
 }
 
 :focus-visible {
-  outline: 1.5px solid var(--gold);
+  outline: 1.5px solid var(--accent);
   outline-offset: 4px;
   border-radius: 6px;
 }
 
 ::selection {
-  background: var(--gold);
+  background: var(--accent);
   color: var(--night-deep);
 }
 
@@ -196,22 +202,20 @@ em {
 
 .kicker::before {
   content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 12px 2px rgba(233, 201, 143, 0.55);
+  width: 18px;
+  height: 2px;
+  background: var(--accent);
 }
 
 .display {
   font-size: var(--step-6);
-  line-height: 0.92;
-  letter-spacing: -0.02em;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
 }
 
 .title {
   font-size: var(--step-5);
-  line-height: 0.98;
+  line-height: 1.02;
 }
 
 .lead {
@@ -244,13 +248,15 @@ em {
   justify-content: center;
   gap: 0.75em;
   min-height: 54px;
-  padding: 0.9em 1.7em;
+  padding: 0.9em 1.6em;
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   font-family: var(--sans);
-  font-size: 0.95rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-stretch: 112%;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -268,20 +274,16 @@ em {
   flex: none;
 }
 
+/* Hauptbutton in Signalgelb */
 .btn--light {
-  background: var(--porcelain);
+  background: var(--accent);
   color: var(--night-deep);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.4) inset,
-    0 18px 50px -18px rgba(233, 201, 143, 0.55);
+  box-shadow: 0 16px 40px -18px rgba(255, 211, 61, 0.6);
 }
 
 .btn--light:hover {
-  background: #fff;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.6) inset,
-    0 0 0 8px rgba(233, 201, 143, 0.12),
-    0 24px 60px -16px rgba(233, 201, 143, 0.75);
+  background: #ffe066;
+  box-shadow: 0 22px 50px -16px rgba(255, 211, 61, 0.75);
   transform: translateY(-2px);
 }
 
@@ -296,9 +298,33 @@ em {
 }
 
 .btn--lg {
-  min-height: 62px;
-  padding: 1em 2em;
-  font-size: 1rem;
+  min-height: 60px;
+  padding: 1em 1.9em;
+  font-size: 0.84rem;
+}
+
+/* Prüf-Ecken: vier Winkel wie ein Messrahmen – angelehnt an die Rahmen im TÜV-NORD-Design */
+.marks {
+  position: relative;
+}
+
+.marks::before {
+  --m: 26px;
+  --w: 1.5px;
+  --c: var(--accent);
+  content: '';
+  position: absolute;
+  inset: var(--marks-inset, -22px);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--m) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--m) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--m) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--m) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--m) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--m) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--m) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--m) no-repeat;
 }
 
 .text-link {
@@ -333,7 +359,7 @@ em {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(233, 201, 143, 0.13), transparent 60%);
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(236, 233, 227, 0.07), transparent 60%);
   opacity: 0;
   transition: opacity 0.6s var(--ease);
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import { champagneMetal, darkSteel, lamp, porcelain, satinGraphite, tintedGlass } from './materials'
+import { anthracitePaint, brushedSteel, darkSteel, lamp, pianoBlack, tintedGlass } from './materials'
 
 /**
  * 3D-Modell: „Car Concept“ (Khronos glTF Sample Assets) von Eric Chadwick / Darmstadt Graphics Group,
@@ -26,12 +26,12 @@ let template: Promise<THREE.Group> | undefined
 
 function styleMaterials(root: THREE.Object3D) {
   const shared = {
-    paintMain: porcelain(),
-    paintAccent: satinGraphite(),
+    paintMain: anthracitePaint(),
+    paintAccent: pianoBlack(),
     glass: tintedGlass(),
     trim: darkSteel(),
     tire: new THREE.MeshStandardMaterial({ color: '#0e0f17', roughness: 0.88, metalness: 0 }),
-    rim: champagneMetal(),
+    rim: brushedSteel({ color: '#a9aeb8', roughness: 0.24 }),
     disc: darkSteel({ color: '#5b5f6e', roughness: 0.32 }),
     caliper: new THREE.MeshPhysicalMaterial({ color: '#2f5bff', roughness: 0.3, clearcoat: 1 }),
     mirror: darkSteel({ color: '#7d8194', roughness: 0.05, metalness: 1 }),

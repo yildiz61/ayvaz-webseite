@@ -136,17 +136,19 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 .brand {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 14px;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .brand__name {
-  font-family: var(--serif);
-  font-size: 1.85rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
   line-height: 1;
 }
 
@@ -260,7 +262,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   align-items: baseline;
   gap: 18px;
   padding: 6px 0;
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: clamp(2.6rem, 9vw, 4.6rem);
   line-height: 1.1;
   text-decoration: none;
@@ -268,7 +271,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 }
 
 .menu__link:hover {
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .menu__index {

@@ -3,7 +3,7 @@ import type { FrameContext, ViewHandle } from '../stage'
 import { CAR_POINTS, createCar } from '../car'
 import { createLift } from '../parts'
 import { makeBeam, makeFloorDecal, makeGlow } from '../light'
-import { porcelain } from '../materials'
+import { brushedSteel } from '../materials'
 
 export interface ScreenPoint {
   x: number
@@ -95,7 +95,7 @@ export async function createLiftScene(): Promise<LiftScene> {
 
   // Handlampe des Prüfers
   const lamp = new THREE.Group()
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.36, 20), porcelain())
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.36, 20), brushedSteel())
   body.rotation.x = Math.PI / 2
   const tip = new THREE.Mesh(
     new THREE.CylinderGeometry(0.04, 0.04, 0.05, 20),

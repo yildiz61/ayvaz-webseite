@@ -128,10 +128,10 @@ useStageView(gears, () =>
 }
 
 .service__index {
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: 1.4rem;
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .service__tag {
@@ -142,7 +142,10 @@ useStageView(gears, () =>
 }
 
 .service h3 {
-  font-size: clamp(1.9rem, 2.6vw, 2.35rem);
+  font-size: clamp(1.35rem, 1.75vw, 1.7rem);
+  font-stretch: 108%;
+  hyphens: auto;
+  overflow-wrap: break-word;
   transform: translateZ(30px);
 }
 
@@ -164,7 +167,8 @@ useStageView(gears, () =>
 }
 
 .services__limits p {
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: clamp(1.4rem, 2.4vw, 1.9rem);
   color: var(--glaze-2);
 }

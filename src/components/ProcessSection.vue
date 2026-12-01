@@ -124,8 +124,8 @@ onBeforeUnmount(() => trigger?.kill())
 }
 
 .process__steps::after {
-  background: linear-gradient(var(--gold), var(--tuev));
-  box-shadow: 0 0 18px rgba(233, 201, 143, 0.6);
+  background: linear-gradient(var(--accent), var(--tuev));
+  box-shadow: 0 0 18px rgba(255, 211, 61, 0.6);
   transform: scaleY(var(--fill));
   transform-origin: top;
 }
@@ -146,9 +146,9 @@ onBeforeUnmount(() => trigger?.kill())
   border-radius: 50%;
   background: var(--night);
   box-shadow: inset 0 0 0 1px var(--line-strong);
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: 1.9rem;
-  font-style: italic;
   color: var(--glaze);
   transition:
     color 0.8s var(--ease),
@@ -160,8 +160,8 @@ onBeforeUnmount(() => trigger?.kill())
   color: var(--night-deep);
   background: var(--porcelain);
   box-shadow:
-    0 0 0 8px rgba(233, 201, 143, 0.12),
-    0 0 40px 4px rgba(233, 201, 143, 0.35);
+    0 0 0 8px rgba(255, 211, 61, 0.12),
+    0 0 40px 4px rgba(255, 211, 61, 0.35);
 }
 
 .process__steps h3 {

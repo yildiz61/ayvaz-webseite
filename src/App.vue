@@ -4,7 +4,6 @@ import { prefersReducedMotion } from '@/composables/usePrefersReducedMotion'
 import { initSmoothScroll, lockScroll } from '@/composables/useSmoothScroll'
 import { ScrollTrigger } from '@/composables/motion'
 import { webglAvailable } from '@/three/support'
-import CursorLight from './components/ui/CursorLight.vue'
 import AppHeader from './components/AppHeader.vue'
 import HeroSection from './components/HeroSection.vue'
 import PlaketteSection from './components/PlaketteSection.vue'
@@ -43,7 +42,6 @@ onMounted(() => {
 
 <template>
   <div class="backdrop" aria-hidden="true"></div>
-  <CursorLight />
   <AppHeader :visible="revealed" />
   <main>
     <HeroSection :play-intro="playIntro" @revealed="onRevealed" />

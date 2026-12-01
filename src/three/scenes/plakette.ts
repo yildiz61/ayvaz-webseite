@@ -1,7 +1,6 @@
 import * as THREE from 'three'
 import type { FrameContext, ViewHandle } from '../stage'
 import { createPlakette } from '../parts'
-import { makeGlow } from '../light'
 
 /**
  * Die HU-Plakette als schwebende Medaille. Beim Scrollen dreht sie sich zur Kamera,
@@ -29,10 +28,8 @@ export async function createPlaketteScene(year: number, month: number): Promise<
   rim.position.set(-3, 2, -3)
   scene.add(key, rim)
 
-  // Lichtpunkt, der als Glanz über die Medaille wandert
-  const glint = new THREE.Group()
-  const glintLight = new THREE.PointLight('#ffd9a0', 6, 0, 2)
-  glint.add(glintLight, makeGlow('#fff4dc', 0.12), makeGlow('#ffcf8a', 0.8, 0.5))
+  // unsichtbares Licht, das als Glanz über die Medaille wandert
+  const glint = new THREE.PointLight('#ffffff', 6, 0, 2)
   scene.add(glint)
 
   const target = (month / 12) * Math.PI * 2

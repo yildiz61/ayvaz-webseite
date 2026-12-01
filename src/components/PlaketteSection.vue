@@ -38,7 +38,7 @@ onBeforeUnmount(() => trigger?.kill())
 <template>
   <section id="plakette" ref="section" class="section plakette">
     <div class="edge plakette__grid">
-      <div class="plakette__stage-wrap">
+      <div class="plakette__stage-wrap marks">
         <div ref="stage" class="plakette__stage" aria-hidden="true"></div>
         <HuBadge v-if="failed" :year="dueYear" class="plakette__fallback" />
       </div>
@@ -122,7 +122,8 @@ onBeforeUnmount(() => trigger?.kill())
   align-items: center;
   gap: 8px;
   margin: 6px 0 0;
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: 1.5rem;
   line-height: 1.1;
 }

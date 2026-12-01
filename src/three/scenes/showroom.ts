@@ -6,7 +6,7 @@ import { makeBeam, makeFloorDecal, makeGlow } from '../light'
 
 /**
  * Intro + Hero in einer Einstellung:
- * Dunkelheit → ein Lichtpunkt → Tagfahrlicht → Scheinwerfer → Studiolicht → Kamerafahrt.
+ * Dunkelheit → ein Lichtpunkt zündet die Scheinwerfer → Tagfahrlicht → Fernlicht → Studiolicht → Kamerafahrt.
  */
 
 export interface Showroom extends ViewHandle {
@@ -67,10 +67,17 @@ export async function createShowroom(): Promise<Showroom> {
   key.target.position.set(0, 0.4, 0)
   const rim = new THREE.DirectionalLight('#7f9bff', 0)
   rim.position.set(-5, 3.5, -6)
+  // zweites Kantenlicht von hinten rechts, damit der dunkle Lack Kontur bekommt
+  const rim2 = new THREE.DirectionalLight('#e8eeff', 0)
+  rim2.position.set(6, 2.5, -4)
+  // breites, weiches Licht von oben wie eine Softbox – zeichnet die Dachlinie
+  const top = new THREE.SpotLight('#ffffff', 0, 0, 0.9, 1, 2)
+  top.position.set(0, 5.2, 0.6)
+  top.target.position.set(0, 0, 0.4)
   const fill = new THREE.HemisphereLight('#c9d4ff', '#0b0c1a', 0)
-  scene.add(key, key.target, rim, fill)
+  scene.add(key, key.target, rim, rim2, top, top.target, fill)
 
-  // Der Lichtpunkt – erst Funke, dann Prüflampe
+  // Der Lichtpunkt – nur im Intro: Funke, der die Scheinwerfer zündet
   const orb = new THREE.Group()
   const orbLight = new THREE.PointLight('#ffd9a0', 0, 0, 2)
   const orbCore = makeGlow('#fff4dc', 0.16)
@@ -112,7 +119,7 @@ export async function createShowroom(): Promise<Showroom> {
         }
       : {
           intro: { pos: new THREE.Vector3(0, 0.78, 8.6), target: new THREE.Vector3(0, 0.62, 2.2) },
-          hero: { pos: new THREE.Vector3(5.6, 1.7, 6.8), target: new THREE.Vector3(0, 0.5, 0.15) },
+          hero: { pos: new THREE.Vector3(6.5, 1.95, 8.0), target: new THREE.Vector3(0, 0.5, 0.15) },
         }
   }
 
@@ -134,7 +141,7 @@ export async function createShowroom(): Promise<Showroom> {
     camera.lookAt(tmpTarget)
 
     // Bildausschnitt: auf breiten Schirmen rechts neben dem Text, mobil sitzt die Bühne selbst unter dem Text
-    const shiftX = compact ? 0 : -width * 0.19 * t
+    const shiftX = compact ? 0 : -width * 0.23 * t
     camera.setViewOffset(width, height, shiftX, 0, width, height)
 
     turntable.rotation.y = Math.sin(time * 0.12) * 0.06 * st.idle - scrollOut * 0.5
@@ -147,27 +154,26 @@ export async function createShowroom(): Promise<Showroom> {
       l.core.material.opacity = Math.min(1, st.drl + st.beam)
       l.halo.material.opacity = 0.18 * st.drl + 0.5 * st.beam
       l.halo.scale.setScalar(0.9 + st.beam * 1.1)
-      l.streak.material.opacity = 0.55 * st.beam
+      // der anamorphe Streifen gehört zum Intro und klingt danach ab
+      l.streak.material.opacity = 0.55 * st.beam * (1 - 0.8 * st.idle)
       l.beam.material.uniforms.uIntensity.value = 0.38 * st.beam
     }
     ;(pool.material as THREE.MeshBasicMaterial).opacity = 0.42 * st.beam
 
     // Studiolicht
-    scene.environmentIntensity = 0.6 * st.env
-    key.intensity = 140 * st.key
-    rim.intensity = 2.6 * st.rim
-    fill.intensity = 0.35 * st.env
+    scene.environmentIntensity = 0.8 * st.env
+    key.intensity = 170 * st.key
+    rim.intensity = 3 * st.rim
+    rim2.intensity = 2.2 * st.rim
+    top.intensity = 60 * st.key
+    fill.intensity = 0.45 * st.env
 
-    // Lichtpunkt: im Intro entlang des Pfades, danach als Prüflampe ums Auto
-    introPath.getPoint(st.path, tmpPos)
-    const a = time * 0.32
-    const orbit = tmpTarget.set(Math.cos(a) * 3.3, 1.35 + Math.sin(time * 0.7) * 0.25, Math.sin(a) * 3.3)
-    orb.position.lerpVectors(tmpPos, orbit, st.idle)
-    const glow = Math.max(st.orb, st.idle * 0.9)
-    // im Dunkeln nur ein Hauch Licht auf dem Auto, später die volle Prüflampe
-    orbLight.intensity = 1.6 * st.orb * (1 - st.idle) + 9 * st.idle * 0.9
-    orbCore.material.opacity = glow
-    orbHalo.material.opacity = 0.6 * glow
+    // Lichtpunkt: gleitet im Intro in den Scheinwerfer und verschwindet dort
+    introPath.getPoint(st.path, orb.position)
+    orb.visible = st.orb > 0.001
+    orbLight.intensity = 1.6 * st.orb
+    orbCore.material.opacity = st.orb
+    orbHalo.material.opacity = 0.6 * st.orb
     orbHalo.scale.setScalar(1.1 + Math.sin(time * 2.1) * 0.08)
   }
 

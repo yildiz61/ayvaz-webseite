@@ -194,7 +194,7 @@ onBeforeUnmount(() => {
 .station__photo {
   position: relative;
   margin: 0;
-  border-radius: 300px 300px var(--r-lg) var(--r-lg);
+  border-radius: var(--r-lg);
   overflow: hidden;
   box-shadow:
     0 0 0 1px var(--line),
@@ -222,7 +222,8 @@ onBeforeUnmount(() => {
 }
 
 .station__name strong {
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: 1.5rem;
   font-weight: 500;
   line-height: 1.1;
@@ -256,7 +257,8 @@ onBeforeUnmount(() => {
 }
 
 .station__values dt {
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: 1.45rem;
   line-height: 1.15;
 }
@@ -303,7 +305,7 @@ onBeforeUnmount(() => {
 }
 
 .ring__insta:hover {
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .ring__insta svg {
@@ -354,7 +356,8 @@ onBeforeUnmount(() => {
   justify-content: center;
   align-items: baseline;
   gap: 16px;
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: clamp(1.4rem, 2.6vw, 2rem);
   text-align: center;
 }
@@ -404,7 +407,8 @@ onBeforeUnmount(() => {
 }
 
 .lightbox figcaption {
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: 1.4rem;
 }
 

@@ -1,44 +1,47 @@
 import * as THREE from 'three'
 
-export const COLORS = {
-  porcelain: new THREE.Color('#ece9e3'),
-  chalk: new THREE.Color('#d9d3c8'),
-  night: new THREE.Color('#191a2c'),
-  nightDeep: new THREE.Color('#0b0c1a'),
-  graphite: new THREE.Color('#22243a'),
-  gold: new THREE.Color('#e9c98f'),
-  tuev: new THREE.Color('#3d6bff'),
-  warmLight: new THREE.Color('#fff1d6'),
-}
-
-/** Porzellan mit Klarlack – der Grundton der ganzen Seite */
-export function porcelain(params: THREE.MeshPhysicalMaterialParameters = {}) {
+/** Space-Grau/Anthrazit-Metallic mit Klarlack – der Wagenlack */
+export function anthracitePaint(params: THREE.MeshPhysicalMaterialParameters = {}) {
   return new THREE.MeshPhysicalMaterial({
-    color: COLORS.porcelain,
-    roughness: 0.34,
-    metalness: 0,
+    color: '#24272e',
+    metalness: 0.58,
+    roughness: 0.4,
     clearcoat: 1,
-    clearcoatRoughness: 0.12,
-    sheen: 0.35,
-    sheenRoughness: 0.55,
-    sheenColor: new THREE.Color('#ffffff'),
+    clearcoatRoughness: 0.03,
+    envMapIntensity: 0.9,
     ...params,
   })
 }
 
+/** Hochglanz-Schwarz für Dach, Schweller, Spiegelkappen */
+export function pianoBlack(params: THREE.MeshPhysicalMaterialParameters = {}) {
+  return new THREE.MeshPhysicalMaterial({
+    color: '#0c0d12',
+    metalness: 0.2,
+    roughness: 0.18,
+    clearcoat: 1,
+    clearcoatRoughness: 0.02,
+    ...params,
+  })
+}
+
+export function brushedSteel(params: THREE.MeshStandardMaterialParameters = {}) {
+  return new THREE.MeshStandardMaterial({ color: '#b9bec8', metalness: 1, roughness: 0.3, ...params })
+}
+
+export function signalYellow(params: THREE.MeshPhysicalMaterialParameters = {}) {
+  return new THREE.MeshPhysicalMaterial({ color: '#ffd33d', roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.1, ...params })
+}
+
 export function satinGraphite(params: THREE.MeshPhysicalMaterialParameters = {}) {
   return new THREE.MeshPhysicalMaterial({
-    color: COLORS.graphite,
+    color: '#22243a',
     roughness: 0.42,
     metalness: 0.35,
     clearcoat: 0.6,
     clearcoatRoughness: 0.25,
     ...params,
   })
-}
-
-export function champagneMetal(params: THREE.MeshStandardMaterialParameters = {}) {
-  return new THREE.MeshStandardMaterial({ color: '#cfc6b6', metalness: 1, roughness: 0.26, ...params })
 }
 
 export function darkSteel(params: THREE.MeshStandardMaterialParameters = {}) {

@@ -51,7 +51,7 @@ onBeforeUnmount(() => trigger?.kill())
 <template>
   <section class="section cta" aria-labelledby="cta-title">
     <div class="edge cta__grid">
-      <div class="cta__copy">
+      <div class="cta__copy marks">
         <p v-rise class="kicker">Termin vereinbaren</p>
         <h2 id="cta-title" v-split class="title">Wann dürfen wir <em>Ihr Auto anheben?</em></h2>
         <p v-rise="120" class="lead">Den Termin buchen Sie online bei TÜV NORD oder telefonisch bei uns.</p>
@@ -87,7 +87,8 @@ onBeforeUnmount(() => trigger?.kill())
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: clamp(1.8rem, 3vw, 2.4rem);
   text-decoration: none;
   transition: color 0.4s;
@@ -96,11 +97,11 @@ onBeforeUnmount(() => trigger?.kill())
 .cta__phone svg {
   width: 22px;
   height: 22px;
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .cta__phone:hover {
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .cta__rig {
@@ -144,13 +145,13 @@ onBeforeUnmount(() => trigger?.kill())
   0%,
   100% {
     box-shadow:
-      0 0 0 0 rgba(233, 201, 143, 0.5),
-      0 18px 50px -18px rgba(233, 201, 143, 0.55);
+      0 0 0 0 rgba(255, 211, 61, 0.5),
+      0 18px 50px -18px rgba(255, 211, 61, 0.55);
   }
   50% {
     box-shadow:
-      0 0 0 14px rgba(233, 201, 143, 0),
-      0 0 70px 8px rgba(233, 201, 143, 0.45);
+      0 0 0 14px rgba(255, 211, 61, 0),
+      0 0 70px 8px rgba(255, 211, 61, 0.45);
   }
 }
 

@@ -124,7 +124,7 @@ const contacts = [
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 50px 100px -40px rgba(0, 0, 0, 0.85),
-    0 0 80px -20px rgba(233, 201, 143, 0.25);
+    0 0 80px -20px rgba(255, 211, 61, 0.25);
 }
 
 .hours__head {
@@ -160,7 +160,8 @@ const contacts = [
 }
 
 .hours__row dt {
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: 1.35rem;
   line-height: 1.2;
 }
@@ -169,6 +170,7 @@ const contacts = [
   margin: 0;
   display: grid;
   justify-items: end;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: #3a3d52;
 }
@@ -188,7 +190,7 @@ const contacts = [
   letter-spacing: 0.16em;
   text-transform: uppercase;
   background: var(--night-deep);
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .hours__row.is-today dd {
@@ -234,7 +236,8 @@ const contacts = [
 
 .contact__value {
   grid-column: 1;
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: clamp(1.5rem, 2.6vw, 2.1rem);
   line-height: 1.15;
   overflow-wrap: anywhere;
@@ -253,11 +256,11 @@ const contacts = [
 }
 
 .contact__list a:hover .contact__value {
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .contact__list a:hover .contact__arrow {
-  color: var(--gold);
+  color: var(--accent);
   transform: translate(3px, -3px);
 }
 
@@ -275,7 +278,8 @@ const contacts = [
 }
 
 .map address strong {
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
   font-size: 1.6rem;
   font-weight: 400;
   color: var(--porcelain);
@@ -314,6 +318,17 @@ const contacts = [
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+@media (max-width: 420px) {
+  .hours__row dt {
+    font-size: 1.1rem;
+  }
+
+  .hours__row.is-today dt::after {
+    margin-left: 6px;
+    padding: 2px 6px;
+  }
 }
 
 @media (min-width: 1000px) {

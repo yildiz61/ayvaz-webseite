@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { gearProfile, placeGearTrain, type GearSpec } from '@/utils/gear'
 import { scissorGeometry, type ScissorOptions } from '@/utils/scissor'
 import { plaketteFor } from '@/utils/hu'
-import { champagneMetal, darkSteel, porcelain, satinGraphite } from './materials'
+import { anthracitePaint, brushedSteel, darkSteel, satinGraphite, signalYellow } from './materials'
 
 /* ------------------------------------------------------------------ */
 /* Zahnräder                                                           */
@@ -47,9 +47,11 @@ export interface GearTrain3D {
 export function createGearTrain(specs: GearSpec[], module = 0.12, depth = 0.16): GearTrain3D {
   const group = new THREE.Group()
   const placed = placeGearTrain(specs, module)
-  const mats = [porcelain(), champagneMetal(), satinGraphite()]
+  const mats = [brushedSteel(), anthracitePaint(), signalYellow()]
   const spinners = placed.map((g, i) => {
-    const mesh = new THREE.Mesh(gearGeometry(g.teeth, module, depth), mats[i % 3 === 1 ? 1 : i % 3 === 2 ? 2 : 0])
+    // genau ein gelbes Rad pro Getriebe als Akzent
+    const mat = i === 1 ? mats[2]! : i % 2 === 0 ? mats[0]! : mats[1]!
+    const mesh = new THREE.Mesh(gearGeometry(g.teeth, module, depth), mat)
     mesh.position.set(g.x, g.y, (i % 2) * 0.004)
     group.add(mesh)
     return { mesh, g }
@@ -94,7 +96,7 @@ export function createLift(o: LiftOptions): Lift3D {
   const group = new THREE.Group()
   const steel = darkSteel({ color: '#30334a' })
   const armMat = satinGraphite({ color: '#2b2e45' })
-  const pinMat = champagneMetal()
+  const pinMat = brushedSteel()
   const railMat = satinGraphite({ color: '#24273c' })
   const red = new THREE.MeshPhysicalMaterial({ color: '#c8323a', roughness: 0.35, clearcoat: 1 })
   const blue = new THREE.MeshPhysicalMaterial({ color: '#2f5bff', roughness: 0.3, clearcoat: 1 })
@@ -248,13 +250,13 @@ function plaketteTextures(year: number) {
     // Monate
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = `600 ${size * 0.1}px "Hanken Grotesk Variable", "Hanken Grotesk", sans-serif`
+    g.font = `600 ${size * 0.095}px "Archivo Variable", "Archivo", sans-serif`
     for (let m = 1; m <= 12; m++) {
       const a = (m / 12) * Math.PI * 2 - Math.PI / 2
       g.fillText(String(m), mid + Math.cos(a) * size * 0.345, mid + Math.sin(a) * size * 0.345)
     }
     // Jahr
-    g.font = `500 ${size * 0.17}px "Cormorant Variable", "Cormorant", serif`
+    g.font = `700 ${size * 0.15}px "Archivo Variable", "Archivo", sans-serif`
     g.fillText(String(year).slice(-2), mid, mid + size * 0.012)
     const tex = new THREE.CanvasTexture(c)
     tex.colorSpace = kind === 'color' ? THREE.SRGBColorSpace : THREE.NoColorSpace
@@ -284,7 +286,7 @@ export function createPlakette(year: number, radius = 1): Medal3D {
     pts.push(new THREE.Vector2(r - e + Math.cos(a) * e, Math.sin(a) * e))
   }
   pts.push(new THREE.Vector2(0, e))
-  const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 128), champagneMetal({ roughness: 0.22, side: THREE.DoubleSide }))
+  const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 128), brushedSteel({ roughness: 0.2, side: THREE.DoubleSide }))
   body.rotation.x = Math.PI / 2
   group.add(body)
 
@@ -304,7 +306,7 @@ export function createPlakette(year: number, radius = 1): Medal3D {
   face.position.z = e + 0.002
   group.add(face)
 
-  const back = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.9, 96), porcelain())
+  const back = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.9, 96), anthracitePaint())
   back.rotation.y = Math.PI
   back.position.z = -e - 0.002
   group.add(back)

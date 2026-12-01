@@ -9,7 +9,7 @@ const year = new Date().getFullYear()
 <template>
   <footer class="footer">
     <div class="edge">
-      <p class="footer__mark" aria-hidden="true">Ayvaz</p>
+      <p class="footer__mark" aria-hidden="true">AYVAZ</p>
 
       <div class="footer__grid">
         <div>
@@ -69,10 +69,12 @@ const year = new Date().getFullYear()
 }
 
 .footer__mark {
-  font-family: var(--serif);
-  font-size: clamp(6rem, 26vw, 22rem);
-  line-height: 0.8;
-  letter-spacing: -0.03em;
+  font-family: var(--display);
+  font-stretch: var(--display-stretch);
+  font-size: clamp(3.4rem, 17vw, 15rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: 0.04em;
   color: transparent;
   background: linear-gradient(180deg, rgba(236, 233, 227, 0.22), rgba(236, 233, 227, 0.02));
   -webkit-background-clip: text;
