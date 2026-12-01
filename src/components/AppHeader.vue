@@ -1,24 +1,44 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Menu, X, Phone } from '@lucide/vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { gsap } from 'gsap'
 import { site } from '@/config/site'
+import { lockScroll } from '@/composables/useSmoothScroll'
 import TerminButton from './ui/TerminButton.vue'
-import BrandMark from './ui/BrandMark.vue'
+
+defineProps<{ visible: boolean }>()
 
 const links = [
   { href: '#leistungen', label: 'Leistungen' },
+  { href: '#plakette', label: 'Plakette' },
   { href: '#pruefung', label: 'Prüfung' },
   { href: '#ablauf', label: 'Ablauf' },
   { href: '#station', label: 'Station' },
-  { href: '#kontakt', label: 'Öffnungszeiten & Kontakt' },
+  { href: '#kontakt', label: 'Kontakt' },
 ]
 
 const scrolled = ref(false)
 const open = ref(false)
+const menu = ref<HTMLElement | null>(null)
 
-const onScroll = () => (scrolled.value = window.scrollY > 24)
+const onScroll = () => (scrolled.value = window.scrollY > 40)
 
-watch(open, (v) => document.body.classList.toggle('is-locked', v))
+watch(open, async (v) => {
+  lockScroll(v)
+  if (!v) return
+  await nextTick()
+  const items = menu.value?.querySelectorAll('.menu__link, .menu__foot')
+  if (items)
+    gsap.from(items, {
+      yPercent: 60,
+      rotateX: -60,
+      opacity: 0,
+      transformPerspective: 800,
+      transformOrigin: '50% 100%',
+      duration: 1.1,
+      ease: 'expo.out',
+      stagger: 0.06,
+    })
+})
 
 onMounted(() => {
   onScroll()
@@ -28,14 +48,11 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 </script>
 
 <template>
-  <header class="header" :class="{ 'is-scrolled': scrolled || open, 'is-open': open }">
-    <div class="container header__inner">
-      <a href="#top" class="header__brand" @click="open = false">
-        <BrandMark />
-        <span class="header__brand-text">
-          <strong>{{ site.name }}</strong>
-          <small>{{ site.station }}</small>
-        </span>
+  <header class="header" :class="{ 'is-scrolled': scrolled && !open, 'is-visible': visible, 'is-open': open }">
+    <div class="edge header__inner">
+      <a href="#top" class="brand" @click="open = false">
+        <span class="brand__name">Ayvaz</span>
+        <span class="brand__sub">{{ site.station }}</span>
       </a>
 
       <nav class="header__nav" aria-label="Hauptnavigation">
@@ -43,36 +60,38 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
       </nav>
 
       <div class="header__actions">
-        <a class="header__call" :href="site.phone.href" aria-label="Anrufen">
-          <Phone aria-hidden="true" />
-        </a>
         <TerminButton class="header__termin" label="Termin" />
         <button
           type="button"
-          class="header__burger"
+          class="header__menu"
           :aria-expanded="open"
-          aria-controls="mobile-nav"
-          :aria-label="open ? 'Menü schließen' : 'Menü öffnen'"
+          aria-controls="menu"
           @click="open = !open"
         >
-          <X v-if="open" aria-hidden="true" />
-          <Menu v-else aria-hidden="true" />
+          <span class="header__menu-label">{{ open ? 'Schließen' : 'Menü' }}</span>
+          <span class="header__menu-icon" aria-hidden="true"><i></i><i></i></span>
         </button>
       </div>
     </div>
 
-    <Transition name="sheet">
-      <nav v-if="open" id="mobile-nav" class="sheet" aria-label="Mobile Navigation">
-        <a v-for="(l, i) in links" :key="l.href" :href="l.href" :style="{ '--i': i }" @click="open = false">
-          {{ l.label }}
-        </a>
-        <div class="sheet__cta">
-          <TerminButton size="lg" />
-          <a class="btn btn--ghost btn--lg" :href="site.phone.href">
-            <Phone aria-hidden="true" /> {{ site.phone.display }}
+    <Transition name="menu">
+      <div v-if="open" id="menu" ref="menu" class="menu">
+        <nav class="edge menu__nav" aria-label="Menü">
+          <a
+            v-for="(l, i) in links"
+            :key="l.href"
+            :href="l.href"
+            class="menu__link"
+            @click="open = false"
+          >
+            <span class="menu__index">0{{ i + 1 }}</span>{{ l.label }}
           </a>
+        </nav>
+        <div class="edge menu__foot">
+          <TerminButton size="lg" />
+          <a class="btn btn--line btn--lg" :href="site.phone.href">{{ site.phone.display }}</a>
         </div>
-      </nav>
+      </div>
     </Transition>
   </header>
 </template>
@@ -83,172 +102,200 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   inset: 0 0 auto;
   z-index: 50;
   height: var(--header-h);
-  color: #fff;
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
   transition:
-    background-color 0.35s,
-    box-shadow 0.35s,
-    backdrop-filter 0.35s;
+    opacity 1.2s var(--ease),
+    transform 1.2s var(--ease),
+    background-color 0.6s,
+    backdrop-filter 0.6s;
+}
+
+.header.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
 }
 
 .header.is-scrolled {
-  background: rgba(10, 22, 48, 0.82);
-  backdrop-filter: saturate(160%) blur(14px);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
-  box-shadow: 0 1px 0 var(--line-on-dark);
+  background: rgba(11, 12, 26, 0.55);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 1px 0 var(--line);
 }
 
 .header__inner {
+  position: relative;
+  z-index: 2;
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 32px;
 }
 
-.header__brand {
+.brand {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
   text-decoration: none;
-  min-width: 0;
-}
-
-.header__brand :deep(.brand-mark) {
-  width: 40px;
-  height: 40px;
-  flex: none;
-}
-
-.header__brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-  min-width: 0;
-}
-
-.header__brand-text strong {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
-.header__brand-text small {
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+.brand__name {
+  font-family: var(--serif);
+  font-size: 1.85rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.brand__sub {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--muted-on-dark);
-  white-space: nowrap;
+  color: var(--glaze);
 }
 
 .header__nav {
   display: none;
   margin-left: auto;
-  gap: 4px;
+  gap: 30px;
 }
 
 .header__nav a {
-  padding: 8px 12px;
-  border-radius: 999px;
-  font-size: 0.92rem;
-  font-weight: 500;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
   text-decoration: none;
-  color: rgba(255, 255, 255, 0.82);
-  transition: color 0.2s, background-color 0.2s;
+  color: var(--glaze-2);
+  transition: color 0.4s;
 }
 
 .header__nav a:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--porcelain);
 }
 
 .header__actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 18px;
   margin-left: auto;
-}
-
-.header__call,
-.header__burger {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 0;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.header__call:hover,
-.header__burger:hover {
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.header__call svg,
-.header__burger svg {
-  width: 20px;
-  height: 20px;
 }
 
 .header__termin {
   display: none;
-  min-height: 44px;
-  padding: 0.6em 1.1em;
-  font-size: 0.92rem;
+  min-height: 42px;
+  padding: 0.6em 1.25em;
+  font-size: 0.85rem;
 }
 
-/* Mobile Sheet */
-.sheet {
+.header__menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.header__menu-icon {
+  position: relative;
+  width: 26px;
+  height: 10px;
+}
+
+.header__menu-icon i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.6s var(--ease);
+}
+
+.header__menu-icon i:first-child {
+  top: 0;
+}
+
+.header__menu-icon i:last-child {
+  bottom: 0;
+}
+
+.is-open .header__menu-icon i:first-child {
+  transform: translateY(4.5px) rotate(45deg);
+}
+
+.is-open .header__menu-icon i:last-child {
+  transform: translateY(-4.5px) rotate(-45deg);
+}
+
+/* Vollbild-Menü */
+.menu {
   position: fixed;
-  inset: var(--header-h) 0 0;
+  inset: 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 24px var(--gutter) max(32px, env(safe-area-inset-bottom));
-  background: var(--ink-900);
+  justify-content: space-between;
+  padding: calc(var(--header-h) + 4vh) 0 max(36px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(80% 60% at 80% 10%, rgba(56, 66, 140, 0.35), transparent 60%),
+    rgba(11, 12, 26, 0.97);
+  backdrop-filter: blur(20px);
   overflow-y: auto;
 }
 
-.sheet > a {
-  padding: 14px 4px;
-  border-bottom: 1px solid var(--line-on-dark);
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 600;
-  text-decoration: none;
-  animation: sheet-item 0.5s var(--ease-out) both;
-  animation-delay: calc(var(--i) * 50ms + 60ms);
+.menu__nav {
+  display: flex;
+  flex-direction: column;
 }
 
-.sheet__cta {
-  display: grid;
+.menu__link {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 6px 0;
+  font-family: var(--serif);
+  font-size: clamp(2.6rem, 9vw, 4.6rem);
+  line-height: 1.1;
+  text-decoration: none;
+  transition: color 0.4s;
+}
+
+.menu__link:hover {
+  color: var(--gold);
+}
+
+.menu__index {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--glaze);
+}
+
+.menu__foot {
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  margin-top: auto;
   padding-top: 32px;
 }
 
-.sheet-enter-active,
-.sheet-leave-active {
+.menu-enter-active,
+.menu-leave-active {
   transition:
-    opacity 0.3s,
-    transform 0.4s var(--ease-out);
+    opacity 0.6s var(--ease),
+    clip-path 0.9s var(--ease);
 }
 
-.sheet-enter-from,
-.sheet-leave-to {
+.menu-enter-from,
+.menu-leave-to {
   opacity: 0;
-  transform: translateY(-12px);
-}
-
-@keyframes sheet-item {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
+  clip-path: inset(0 0 100% 0);
 }
 
 @media (min-width: 640px) {
@@ -257,22 +304,18 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1180px) {
   .header__nav {
     display: flex;
   }
 
-  .header__actions {
-    margin-left: 8px;
-  }
-
-  .header__burger {
+  .header__menu {
     display: none;
   }
 }
 
-@media (max-width: 380px) {
-  .header__brand-text small {
+@media (max-width: 420px) {
+  .brand__sub {
     display: none;
   }
 }

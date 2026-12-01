@@ -7,7 +7,7 @@ const status = useOpeningStatus()
 <template>
   <p class="status" :class="`status--${status.state}`" aria-live="polite">
     <span class="status__dot" aria-hidden="true"></span>
-    <strong>{{ status.label }}</strong>
+    <span class="status__label">{{ status.label }}</span>
     <span v-if="status.detail" class="status__detail">{{ status.detail }}</span>
   </p>
 </template>
@@ -17,36 +17,28 @@ const status = useOpeningStatus()
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.45em;
-  padding: 0.5em 1em 0.5em 0.85em;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  font-size: 0.92rem;
+  gap: 0.2em 0.7em;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  color: var(--glaze-2);
 }
 
-.status strong {
-  font-weight: 600;
-}
-
-.status__detail {
-  opacity: 0.75;
-}
-
-.status__detail::before {
-  content: '· ';
+.status__label {
+  color: var(--porcelain);
+  font-weight: 500;
 }
 
 .status__dot {
   position: relative;
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--off);
 }
 
 .status--open .status__dot {
   background: var(--ok);
+  box-shadow: 0 0 12px 2px rgba(126, 224, 168, 0.5);
 }
 
 .status--break .status__dot {
@@ -59,13 +51,13 @@ const status = useOpeningStatus()
   inset: 0;
   border-radius: 50%;
   background: inherit;
-  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 @keyframes ping {
   75%,
   100% {
-    transform: scale(2.6);
+    transform: scale(2.8);
     opacity: 0;
   }
 }
