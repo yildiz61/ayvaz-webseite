@@ -1,22 +1,14 @@
-export interface GearShape {
-  d: string
-  /** Teilkreisradius */
+export interface GearProfile {
+  /** Außenkontur gegen den Uhrzeigersinn, um 0/0 zentriert, Zahn 0 zeigt nach +x */
+  outline: [number, number][]
+  hubRadius: number
+  holes: { x: number; y: number; r: number }[]
   pitchRadius: number
-  /** Kopfkreisradius */
   outerRadius: number
 }
 
-const pt = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`
-
-function circle(cx: number, cy: number, r: number) {
-  return `M${(cx + r).toFixed(2)} ${cy.toFixed(2)}A${r} ${r} 0 1 0 ${(cx - r).toFixed(2)} ${cy.toFixed(2)}A${r} ${r} 0 1 0 ${(cx + r).toFixed(2)} ${cy.toFixed(2)}Z`
-}
-
-/**
- * Erzeugt den SVG-Pfad eines Zahnrads (um 0/0 zentriert, Zahn 0 zeigt nach rechts).
- * Mit fill-rule="evenodd" rendern, damit Nabe und Aussparungen ausgestanzt werden.
- */
-export function gearShape(teeth: number, module = 10): GearShape {
+/** Geometrie eines Zahnrads – Grundlage für das 3D-Extrudieren */
+export function gearProfile(teeth: number, module = 1, arcSteps = 3): GearProfile {
   const pitchRadius = (module * teeth) / 2
   const outerRadius = pitchRadius + module * 0.9
   const rootRadius = pitchRadius - module * 1.15
@@ -24,74 +16,72 @@ export function gearShape(teeth: number, module = 10): GearShape {
   const rootHalf = pitch * 0.27
   const tipHalf = pitch * 0.15
 
-  let d = `M${pt(rootRadius, -rootHalf)}`
+  const outline: [number, number][] = []
+  const at = (r: number, a: number): [number, number] => [r * Math.cos(a), r * Math.sin(a)]
+  const arc = (r: number, from: number, to: number) => {
+    for (let s = 1; s <= arcSteps; s++) outline.push(at(r, from + ((to - from) * s) / arcSteps))
+  }
+
+  outline.push(at(rootRadius, -rootHalf))
   for (let i = 0; i < teeth; i++) {
     const c = i * pitch
-    d += `L${pt(outerRadius, c - tipHalf)}`
-    d += `A${outerRadius} ${outerRadius} 0 0 1 ${pt(outerRadius, c + tipHalf)}`
-    d += `L${pt(rootRadius, c + rootHalf)}`
-    d += `A${rootRadius} ${rootRadius} 0 0 1 ${pt(rootRadius, c + pitch - rootHalf)}`
+    outline.push(at(outerRadius, c - tipHalf))
+    arc(outerRadius, c - tipHalf, c + tipHalf)
+    outline.push(at(rootRadius, c + rootHalf))
+    arc(rootRadius, c + rootHalf, c + pitch - rootHalf)
   }
-  d += 'Z'
+  outline.pop() // letzter Punkt == erster Punkt
 
-  // Nabe
-  d += circle(0, 0, Math.max(pitchRadius * 0.17, module * 1.1))
-
-  // Erleichterungsbohrungen bei größeren Rädern
-  const holes = teeth >= 16 ? 6 : teeth >= 11 ? 5 : 0
-  for (let i = 0; i < holes; i++) {
-    const a = (i / holes) * Math.PI * 2 + Math.PI / holes
+  const count = teeth >= 16 ? 6 : teeth >= 11 ? 5 : 0
+  const holes = Array.from({ length: count }, (_, i) => {
+    const a = (i / count) * Math.PI * 2 + Math.PI / count
     const r = pitchRadius * 0.56
-    d += circle(r * Math.cos(a), r * Math.sin(a), pitchRadius * (holes === 6 ? 0.17 : 0.19))
-  }
+    return { x: r * Math.cos(a), y: r * Math.sin(a), r: pitchRadius * (count === 6 ? 0.17 : 0.19) }
+  })
 
-  return { d, pitchRadius, outerRadius }
+  return { outline, hubRadius: Math.max(pitchRadius * 0.17, module * 1.1), holes, pitchRadius, outerRadius }
 }
 
 export interface GearSpec {
   teeth: number
   /** Richtung (Grad) vom vorherigen Zahnrad zu diesem. Wird beim ersten ignoriert. */
   angle?: number
-  variant?: 'solid' | 'outline' | 'accent'
 }
 
-export interface PlacedGear extends GearShape {
+export interface PlacedGear {
   teeth: number
   x: number
   y: number
-  /** Startwinkel (Grad), so dass die Zähne sauber ineinandergreifen */
+  /** Startwinkel (Grad), damit die Zähne sauber ineinandergreifen */
   phase: number
   /** +1 / -1 – Drehrichtung im Getriebe */
   dir: 1 | -1
-  variant: 'solid' | 'outline' | 'accent'
+  pitchRadius: number
 }
 
-/** Platziert eine Kette ineinandergreifender Zahnräder. */
-export function placeGearTrain(specs: GearSpec[], module = 10): PlacedGear[] {
+/** Platziert eine Kette ineinandergreifender Zahnräder (gleiches Modul). */
+export function placeGearTrain(specs: GearSpec[], module = 1): PlacedGear[] {
   const placed: PlacedGear[] = []
   specs.forEach((spec, i) => {
-    const shape = gearShape(spec.teeth, module)
-    const variant = spec.variant ?? 'solid'
+    const pitchRadius = (module * spec.teeth) / 2
     const prev = placed[i - 1]
     if (!prev) {
-      placed.push({ ...shape, teeth: spec.teeth, x: 0, y: 0, phase: 0, dir: 1, variant })
+      placed.push({ teeth: spec.teeth, x: 0, y: 0, phase: 0, dir: 1, pitchRadius })
       return
     }
     const phi = spec.angle ?? 0
     const rad = (phi * Math.PI) / 180
-    const distance = prev.pitchRadius + shape.pitchRadius + module * 0.12
+    const distance = prev.pitchRadius + pitchRadius + module * 0.12
     const prevPitch = 360 / prev.teeth
     const pitch = 360 / spec.teeth
     const tPrev = ((((phi - prev.phase) / prevPitch) % 1) + 1) % 1
-    const phase = phi + 180 - pitch * (0.5 - tPrev)
     placed.push({
-      ...shape,
       teeth: spec.teeth,
       x: prev.x + distance * Math.cos(rad),
       y: prev.y + distance * Math.sin(rad),
-      phase,
+      phase: phi + 180 - pitch * (0.5 - tPrev),
       dir: prev.dir === 1 ? -1 : 1,
-      variant,
+      pitchRadius,
     })
   })
   return placed
