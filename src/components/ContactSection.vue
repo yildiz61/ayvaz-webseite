@@ -82,7 +82,7 @@ const contacts = [
                 referrerpolicy="no-referrer-when-downgrade"
               ></iframe>
               <div v-else class="map__consent">
-                <p>Die Karte kommt von Google Maps und lädt erst nach einem Klick. Vorher geht nichts an Google.</p>
+                <p>Die Karte kommt von Google Maps. Sie lädt erst nach einem Klick, vorher werden keine Daten an Google übertragen.</p>
                 <button type="button" class="btn btn--line" @click="mapLoaded = true">Karte laden</button>
               </div>
             </div>

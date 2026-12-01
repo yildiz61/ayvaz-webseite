@@ -124,7 +124,7 @@ onBeforeUnmount(() => trigger?.kill())
               <span class="lift__num is-done"><Check aria-hidden="true" /></span>
               <div>
                 <strong>Fertig geprüft</strong>
-                <p>In echt sind es über 150 Punkte. Hier sehen Sie nur die wichtigsten.</p>
+                <p>Bei der echten HU sind es über 150 Punkte, hier sehen Sie nur die wichtigsten.</p>
               </div>
             </template>
             <template v-else-if="active >= 0">

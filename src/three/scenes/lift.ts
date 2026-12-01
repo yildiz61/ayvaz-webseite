@@ -121,18 +121,18 @@ export async function createLiftScene(): Promise<LiftScene> {
 
   // Kamerafahrt über den Scroll-Fortschritt
   const camPath = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(7.2, 3.3, 5.6),
-    new THREE.Vector3(6.2, 2.2, 4.8),
-    new THREE.Vector3(4.6, 1.05, 4.6),
-    new THREE.Vector3(3.6, 0.75, 3.4),
-    new THREE.Vector3(6.6, 2.6, 6.8),
+    new THREE.Vector3(10.5, 4.6, 8.6),
+    new THREE.Vector3(9.4, 3.2, 8.2),
+    new THREE.Vector3(7.8, 1.5, 7.6),
+    new THREE.Vector3(6.6, 0.9, 6.4),
+    new THREE.Vector3(10.2, 3.6, 9.8),
   ])
   const lookPath = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.7, 0),
-    new THREE.Vector3(0, 1.4, 0.2),
-    new THREE.Vector3(0, 1.75, 0.3),
-    new THREE.Vector3(0, 1.8, 0),
-    new THREE.Vector3(0, 1.5, 0),
+    new THREE.Vector3(0, 0.8, 0),
+    new THREE.Vector3(0, 1.5, 0.1),
+    new THREE.Vector3(0, 1.95, 0.2),
+    new THREE.Vector3(0, 2.05, 0),
+    new THREE.Vector3(0, 1.7, 0),
   ])
 
   let progress = 0
@@ -159,7 +159,7 @@ export async function createLiftScene(): Promise<LiftScene> {
     const narrow = width / height < 0.9
     camPath.getPoint(p, camera.position)
     lookPath.getPoint(p, look)
-    if (narrow) camera.position.multiplyScalar(1.32)
+    if (narrow) camera.position.multiplyScalar(0.98)
     camera.position.x += ctx.pointer.x * 0.25
     camera.lookAt(look)
 

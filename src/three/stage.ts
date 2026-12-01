@@ -40,7 +40,7 @@ export class Stage {
   readonly environment: THREE.Texture
   readonly pointer = new THREE.Vector2()
   private readonly views = new Set<View>()
-  private readonly clock = new THREE.Clock()
+  private readonly timer = new THREE.Timer()
   private width = 0
   private height = 0
   private slowFrames = 0
@@ -113,8 +113,9 @@ export class Stage {
 
   private tick = () => {
     if (document.hidden) return
-    const delta = Math.min(this.clock.getDelta(), 1 / 20)
-    const time = this.clock.elapsedTime
+    this.timer.update()
+    const delta = Math.min(this.timer.getDelta(), 1 / 20)
+    const time = this.timer.getElapsed()
     const vw = window.innerWidth
     const vh = window.innerHeight
     const r = this.renderer

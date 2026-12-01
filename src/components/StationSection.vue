@@ -41,19 +41,19 @@ function layout() {
   const first = items.value[0]
   if (!first || !spin.value) return
   const w = first.offsetWidth
-  const radius = (w / 2 / Math.tan(Math.PI / gallery.length)) * 1.18
-  spin.value.style.setProperty('--r', `${radius}px`)
+  const radius = (w / 2 / Math.tan(Math.PI / gallery.length)) * 1.06
+  spin.value.style.setProperty('--ring-r', `${radius}px`)
 }
 
 function rotate(progress: number) {
   const rot = -progress * STEP * (gallery.length - 1)
-  if (spin.value) spin.value.style.transform = `translateZ(calc(var(--r) * -1)) rotateX(-4deg) rotateY(${rot}deg)`
+  if (spin.value) spin.value.style.transform = `translateZ(calc(var(--ring-r) * -1)) rotateX(-4deg) rotateY(${rot}deg)`
   let best = 0
   let bestCos = -2
   items.value.forEach((el, i) => {
     const a = ((i * STEP + rot) * Math.PI) / 180
     const c = Math.cos(a)
-    el.style.opacity = String(0.12 + 0.88 * Math.max(0, c) ** 1.6)
+    el.style.opacity = String(0.18 + 0.82 * Math.max(0, c))
     if (c > bestCos) {
       bestCos = c
       best = i
@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
             :ref="(el) => { if (el) items[i] = el as HTMLElement }"
             type="button"
             class="ring__item"
-            :style="{ transform: `rotateY(${i * STEP}deg) translateZ(var(--r))` }"
+            :style="{ transform: `rotateY(${i * STEP}deg) translateZ(var(--ring-r))` }"
             :aria-label="`Bild vergrößern: ${g.caption}`"
             @click="openAt(i)"
           >
@@ -320,7 +320,7 @@ onBeforeUnmount(() => {
 }
 
 .ring__spin {
-  --r: 400px;
+  --ring-r: 400px;
   position: relative;
   width: clamp(200px, 24vw, 340px);
   aspect-ratio: 3 / 4;

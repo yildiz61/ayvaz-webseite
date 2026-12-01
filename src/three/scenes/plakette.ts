@@ -16,7 +16,7 @@ export async function createPlaketteScene(year: number, month: number): Promise<
   const scene = new THREE.Scene()
   scene.environmentIntensity = 0.55
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50)
-  camera.position.set(0, 0, 4.6)
+  camera.position.set(0, 0, 6)
 
   const medal = createPlakette(year, 1)
   const holder = new THREE.Group()
@@ -63,7 +63,7 @@ export async function createPlaketteScene(year: number, month: number): Promise<
     setProgress: (p) => (progress = p),
     resize(w, h) {
       camera.aspect = w / h
-      camera.position.z = w / h < 0.9 ? 5.6 : 4.6
+      camera.position.z = w / h < 0.9 ? 7 : 6
       camera.updateProjectionMatrix()
     },
   }

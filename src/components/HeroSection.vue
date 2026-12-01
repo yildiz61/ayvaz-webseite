@@ -84,7 +84,13 @@ watch(handle, (view) => {
     return
   }
   phase.value = 'intro'
-  timeline = view.intro({ onLightsOn: () => (lightsOn.value = true), onReveal: reveal })
+  // erst starten, wenn die ersten Bilder (inkl. Shader-Kompilierung) durch sind
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (revealed) return
+      timeline = view.intro({ onLightsOn: () => (lightsOn.value = true), onReveal: reveal })
+    }),
+  )
 })
 
 watch(failed, (f) => f && reveal())
@@ -133,8 +139,8 @@ onBeforeUnmount(() => {
       </p>
       <div class="hero__actions hero__fade">
         <TerminButton size="lg" />
-        <a class="btn btn--line btn--lg" :href="site.phone.href">
-          <Phone aria-hidden="true" /> {{ site.phone.display }}
+        <a class="btn btn--line btn--lg hero__call" :href="site.phone.href" :aria-label="`Anrufen: ${site.phone.display}`">
+          <Phone aria-hidden="true" /> <span class="hero__call-label">{{ site.phone.display }}</span>
         </a>
       </div>
       <StatusPill class="hero__fade" />
@@ -354,10 +360,25 @@ onBeforeUnmount(() => {
 
   .hero__actions {
     width: 100%;
+    flex-wrap: nowrap;
   }
 
-  .hero__actions .btn {
-    flex: 1 1 100%;
+  .hero__actions .termin-btn {
+    flex: 1 1 auto;
+  }
+
+  .hero__call {
+    flex: none;
+    width: 62px;
+    padding: 0;
+  }
+
+  .hero__call-label {
+    display: none;
+  }
+
+  .hero__copy .lead {
+    font-size: 0.98rem;
   }
 
   .hero__photo {
@@ -368,9 +389,20 @@ onBeforeUnmount(() => {
     transform: none;
   }
 
-  /* Platz für das Auto unter dem Text */
+  /* Im Intro füllt die Bühne den Schirm, danach sitzt das Auto unten unter dem Text */
   .hero:not(.is-flat) {
-    padding-bottom: 46vh;
+    padding-bottom: 40svh;
+  }
+
+  .hero__stage {
+    top: auto;
+    bottom: 0;
+    height: 100%;
+    transition: height 2.4s var(--ease);
+  }
+
+  .hero.is-done .hero__stage {
+    height: 44svh;
   }
 }
 </style>

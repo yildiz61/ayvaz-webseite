@@ -93,9 +93,19 @@ export async function createShowroom(): Promise<Showroom> {
   const tmpTarget = new THREE.Vector3()
   const smoothPointer = new THREE.Vector2()
 
+  /** Handy & schmale Fenster: Auto mittig unter dem Text statt rechts daneben */
+  const isCompact = () => window.innerWidth < 900
+
   function poses(): { intro: Pose; hero: Pose } {
-    const narrow = width / height < 0.9
-    return narrow
+    if (isCompact()) {
+      // Abstand so wählen, dass das Auto in der Breite sicher ins Bild passt
+      const fit = THREE.MathUtils.clamp(1 / (width / height), 1, 2.6)
+      return {
+        intro: { pos: new THREE.Vector3(0, 0.8, 5.2 + 3.6 * fit), target: new THREE.Vector3(0, 0.62, 2.2) },
+        hero: { pos: new THREE.Vector3(6.2, 2.2, 7.8).multiplyScalar(0.62 + 0.4 * fit), target: new THREE.Vector3(0, 0.45, 0.1) },
+      }
+    }
+    return width / height < 0.9
       ? {
           intro: { pos: new THREE.Vector3(0, 0.8, 12.5), target: new THREE.Vector3(0, 0.62, 2.2) },
           hero: { pos: new THREE.Vector3(6.4, 2.6, 9.6), target: new THREE.Vector3(0, 0.35, 0.2) },
@@ -108,7 +118,7 @@ export async function createShowroom(): Promise<Showroom> {
 
   function update(ctx: FrameContext) {
     const { time, rect } = ctx
-    const narrow = width / height < 0.9
+    const compact = isCompact()
 
     // Kamera: Intro-Pose → Hero-Pose, danach Maus-Parallaxe und Scroll-Abschied
     const p = poses()
@@ -123,10 +133,9 @@ export async function createShowroom(): Promise<Showroom> {
     camera.position.copy(tmpPos)
     camera.lookAt(tmpTarget)
 
-    // Bildausschnitt: auf breiten Schirmen rechts neben dem Text, mobil unter dem Text
-    const shiftX = narrow ? 0 : -width * 0.19 * t
-    const shiftY = narrow ? -height * 0.2 * t : 0
-    camera.setViewOffset(width, height, shiftX, shiftY, width, height)
+    // Bildausschnitt: auf breiten Schirmen rechts neben dem Text, mobil sitzt die Bühne selbst unter dem Text
+    const shiftX = compact ? 0 : -width * 0.19 * t
+    camera.setViewOffset(width, height, shiftX, 0, width, height)
 
     turntable.rotation.y = Math.sin(time * 0.12) * 0.06 * st.idle - scrollOut * 0.5
 
@@ -155,7 +164,8 @@ export async function createShowroom(): Promise<Showroom> {
     const orbit = tmpTarget.set(Math.cos(a) * 3.3, 1.35 + Math.sin(time * 0.7) * 0.25, Math.sin(a) * 3.3)
     orb.position.lerpVectors(tmpPos, orbit, st.idle)
     const glow = Math.max(st.orb, st.idle * 0.9)
-    orbLight.intensity = 9 * glow
+    // im Dunkeln nur ein Hauch Licht auf dem Auto, später die volle Prüflampe
+    orbLight.intensity = 1.6 * st.orb * (1 - st.idle) + 9 * st.idle * 0.9
     orbCore.material.opacity = glow
     orbHalo.material.opacity = 0.6 * glow
     orbHalo.scale.setScalar(1.1 + Math.sin(time * 2.1) * 0.08)
@@ -174,7 +184,7 @@ export async function createShowroom(): Promise<Showroom> {
       .to(st, { pose: 1, duration: 2.4, ease: 'power3.inOut' }, 'lightsOn')
       .to(st, { beam: 0.5, drl: 1, duration: 1.6, ease: 'sine.inOut' }, 'lightsOn+=0.5')
       .to(st, { idle: 1, duration: 1.6, ease: 'sine.inOut' }, 'lightsOn+=0.9')
-      .call(hooks.onReveal, [], 'lightsOn+=0.7')
+      .call(hooks.onReveal, [], 'lightsOn+=1.35')
     return tl
   }
 
@@ -192,7 +202,7 @@ export async function createShowroom(): Promise<Showroom> {
       width = w
       height = h
       camera.aspect = w / h
-      camera.fov = w / h < 0.9 ? 34 : 28
+      camera.fov = isCompact() ? 32 : 28
       camera.updateProjectionMatrix()
     },
   }

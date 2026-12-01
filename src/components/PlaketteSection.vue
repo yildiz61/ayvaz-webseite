@@ -45,11 +45,11 @@ onBeforeUnmount(() => trigger?.kill())
 
       <div class="plakette__copy">
         <p v-rise class="kicker">Die Plakette</p>
-        <h2 v-split class="title">Oben der Monat.<br /><em>In der Mitte das Jahr.</em></h2>
+        <h2 v-split class="title">So lesen Sie <em>die Plakette</em></h2>
         <p v-rise="120" class="lead">
-          Wer im {{ monthName }} {{ year }} zur HU kommt, bekommt eine {{ colorAdjective }} Plakette mit der
-          {{ String(dueYear).slice(-2) }}. Oben steht die {{ month }}, denn im {{ monthName }} {{ dueYear }} ist die
-          nächste Prüfung fällig.
+          Die Zahl oben nennt den Monat der nächsten HU, die Zahl in der Mitte das Jahr. Wer im {{ monthName }}
+          {{ year }} zu uns kommt, bekommt eine {{ colorAdjective }} Plakette mit der {{ String(dueYear).slice(-2) }} in
+          der Mitte und der {{ month }} oben. Die nächste Prüfung ist dann im {{ monthName }} {{ dueYear }} fällig.
         </p>
         <dl v-rise="200" class="plakette__facts">
           <div>

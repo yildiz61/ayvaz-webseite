@@ -54,7 +54,7 @@ onBeforeUnmount(() => trigger?.kill())
       <div class="cta__copy">
         <p v-rise class="kicker">Termin vereinbaren</p>
         <h2 id="cta-title" v-split class="title">Wann dürfen wir <em>Ihr Auto anheben?</em></h2>
-        <p v-rise="120" class="lead">Den Termin buchen Sie online bei TÜV NORD. Sie telefonieren lieber? Dann rufen Sie uns an.</p>
+        <p v-rise="120" class="lead">Den Termin buchen Sie online bei TÜV NORD oder telefonisch bei uns.</p>
         <a v-rise="180" class="cta__phone" :href="site.phone.href">
           <Phone aria-hidden="true" /> {{ site.phone.display }}
         </a>

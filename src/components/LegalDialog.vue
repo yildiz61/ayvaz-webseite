@@ -49,7 +49,8 @@ defineExpose({ open })
           Das Fahrzeug in den 3D-Szenen basiert auf „Car Concept“ aus den Khronos glTF Sample Assets von Eric Chadwick /
           Darmstadt Graphics Group, lizenziert unter
           <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, und auf
-          „Free Concept Car 004“ von Unity Fan (CC0). Für diese Seite vereinfacht und mit eigenen Materialien versehen.
+          „Free Concept Car 004“ von Unity Fan (CC0). Wir haben das Modell für diese Seite vereinfacht und mit eigenen
+          Materialien versehen.
         </p>
         <h3>Haftung für Links</h3>
         <p>
